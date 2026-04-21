@@ -1,0 +1,57 @@
+---
+title: "Kme_Site_overlap_thisStudy_Tushaus_PhoshpoSite"
+output: html_document
+date: "2025-01-13"
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+
+#Upset plot of Kme sites detected in this study (trypsin + chymo combined), reported in PhosphoSite repository for PTMs (PMID: 25514926), and identified in Tushaus et al.(PMID: 32951307; based on our re-searching of the MS data)  
+
+#Figure S9
+```{r}
+
+#Import data with Kme sites
+
+#Note: for a few of the Kme sites in our study and Tushaus et al (eg histone sites and calmodulin), the position of the methylated lysine was manually changed by 1 to match what is reported in PhosphoSite based on differences in annotation between these studies and PhosphoSitePlus (for example, in our study, histone H3 (Uniprot: P84243) is labeled as being methylated at K37 instead of K36, as reported in PhosphoSite)
+
+#Our study - histone site Ks and calmodulin 3 changed to match PhosphoSite
+Hanquier_2025_2 <- read.csv("All_Kme_peptides_uniqeFormat3_Trypsin_Chymo_adj_for_comp_Phospho.csv")
+
+#Tushaus adjusted - #note: the histone site Ks and calmodulin 3 changed to match PhosphoSite
+
+Tushaus_Kme_2 <- read.csv("Tushaus_all_det_adjustedtomatch_phospho_calmodulin_histonesites.csv")
+
+#Import Kme sites from PhosphositePlus (PhosphoSite data accessed January 12th 2025)
+
+Phospho <- read.csv("PhosphoSitePlus_kme_Downloaded_Jan12th2025.csv")
+
+```
+
+```{r}
+
+library(UpSetR)
+
+Sites_Format3 <- list(This_Study = Hanquier_2025_2$Format3, PhosphoSite_Jan2025 = Phospho$Format3, Tushaus_2021 = Tushaus_Kme_2$Format3)
+
+
+svg("UpsetPlot_Hanquier_Tushaus_Phospho_Kmesites.svg", width =7,height=6) 
+
+
+upset(fromList(Sites_Format3),  mainbar.y.label = "Lysine Methylation Site Intersections", sets.x.label = "# Lysine Methylation Sites",  order.by = "freq", keep.order = TRUE)
+
+
+dev.off()
+
+
+```
+
+
+

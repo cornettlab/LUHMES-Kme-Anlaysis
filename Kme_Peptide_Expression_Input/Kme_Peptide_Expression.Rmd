@@ -1,0 +1,384 @@
+---
+title: "Kme_Peptide_Expression"
+output: html_document
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(stringr)
+library(stringi)
+library(GGally)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(pheatmap)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+library(org.Hs.eg.db)
+```
+
+```{r}
+#Kme peptides that are quantified and normalized to protein abundance 
+
+#Chymo
+Chymo_Kme <- read.csv("Chymo_Protein_Kme_norm_Kme_abund_pvalues.csv")
+Chymo_Kme_SIG <- read.csv("Chymo_STAT_Sig_Kme_protein_Kme_normKme.csv")
+
+#Trypsin 
+Trypsin_Kme <- read.csv("Trypsin_Protein_Kme_norm_Kme_abund_pvalues.csv")
+Trypsin_Kme_SIG <- read.csv("Trypsin_STAT_Sig_Kme_protein_Kme_normKme.csv")
+```
+
+```{r}
+#Make unique Format 3 column- if more than 1 Format 4, add - and number
+
+Chymo_Kme$Format4_unique <-make.unique(as.character(Chymo_Kme$Format4), sep="_" )
+Chymo_Kme_SIG$Format4_unique <-make.unique(as.character(Chymo_Kme_SIG$Format4), sep="_" )
+
+Trypsin_Kme$Format4_unique <-make.unique(as.character(Trypsin_Kme$Format4), sep="_" )
+Trypsin_Kme_SIG$Format4_unique <-make.unique(as.character(Trypsin_Kme_SIG$Format4), sep="_" )
+
+
+#Add column with data set
+
+Chymo_Kme$Data <- "Chymo"
+Chymo_Kme_SIG$Data <- "Chymo"
+
+Trypsin_Kme$Data <- "Trypsin"
+Trypsin_Kme_SIG$Data <- "Trypsin"
+```
+
+```{r}
+All_Kme <- rbind(Trypsin_Kme, Chymo_Kme) 
+All_Kme_2 <- All_Kme[,1:57]
+```
+
+```{r}
+write.csv(All_Kme_2,"Trypsin_Chymo_Kmesites_allabund_3.11.25.csv", row.names= FALSE)
+```
+
+
+```{r}
+All_Sig_Kme <- rbind(Chymo_Kme_SIG, Trypsin_Kme_SIG)
+```
+
+```{r}
+write.csv(All_Sig_Kme,"All_Sig_Kme_3.11.25.csv", row.names= FALSE)
+```
+
+
+```{r}
+#Add gene name and EntrezID
+
+All_Kme$EntrezID <-mapIds(org.Hs.eg.db, All_Kme$Accession, "ENTREZID", "UNIPROT")
+All_Kme$Gene <-mapIds(org.Hs.eg.db, All_Kme$Accession, "SYMBOL", "UNIPROT")
+```
+
+```{r}
+#Add gene name for rows 70 and 71, no name returned using mapIDs (Uniprot: O43423); ANP32CP
+All_Kme[1:2,61] <- c("ANP32CP")
+
+```
+
+```{r}
+#write this file, and then manually adjust (as described below)
+#write.csv(All_Kme,"All_Kme_3.21.25_gene_names.csv", row.names=FALSE)
+```
+
+
+```{r}
+#added new column with format4_unique seq - Gene name- K 
+#Note: manually adjusted the position of methylated lysine by 1 for a few Kme sites due to differences in annotation between the sites identified in this study and those reported in PhosphoSite Plus
+
+All_Kme <- read.csv("All_Kme_3.21.25_gene_names_March2025.csv") #the edited version of "All_Kme_3.21.25_gene_names"
+
+All_Sig_Kme <- read.csv("All_Sig_Kme_3.11.25.csv")
+```
+
+```{r}
+#Add new columns to sig kme df
+
+All_Sig_Kme <- inner_join(All_Sig_Kme,All_Kme[,c(58,60:63)], by = "Format4_unique")
+
+```
+
+```{r}
+#heatmap meta data for Trypsin vs Chymo Data sets
+
+Data_Color_Mod <- All_Kme[,c(62,59)]
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(Data_Color_Mod) <- Data_Color_Mod[,1]
+Data_Color_Mod  <- Data_Color_Mod[-c(1)]
+
+```
+
+```{r}
+#heatmap meta data for Sample
+
+Sample_Meta <- read.csv("Kme_Heatmap_Sample_Meta.csv")
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(Sample_Meta) <- Sample_Meta[,1]
+Sample_Meta  <- Sample_Meta[-c(1)]
+
+
+```
+
+#Heatmap all Kme peptides
+
+```{r all protein averages}
+
+#plot Kme pep abundance norm to protein abundance
+#note: cannot have duplicate row.names
+
+All_Kme_pheat <- All_Kme[,c(41:52)] #norm Kme abund
+row.names(All_Kme_pheat) <- All_Kme$Gene_Format4unique_corr_Phospho
+
+All_Kme_pheat <- as.matrix(All_Kme_pheat)
+
+library(pheatmap)
+cal_z_score <- function(x){
+  (x - mean(x)) / sd(x)
+}
+ 
+All_Kme_zscore <- t(apply(All_Kme_pheat, 1, cal_z_score))
+All_Kme_zscore  <- na.omit(All_Kme_zscore)
+
+```
+
+#Figure S12
+#norm Kme peptide abundances(N=146 peptides)
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+#z score norm abundance, annotations = chymo, trypsin 
+
+#Specify color for each condition
+
+#Row names should be Kme site
+
+color=list(Data=c("Chymo"= "grey", "Trypsin"="black"))
+
+b<- pheatmap(All_Kme_zscore,
+             color = myColor,
+             scale = "none",
+             cellwidth = 15,
+             cellheight = 4,
+             fontsize_row = 7,
+             main = "Z-score norm Kme peptide abundance (n=146)",
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = T,
+            annotation_colors = color,
+             annotation_col= Sample_Meta,
+             annotation_row = Data_Color_Mod ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+
+dev.off()
+ggsave("Heatmap_zscore_Trypsin_Chymo_all_Kme_peptides.svg",b, device = "svg", height= 10, width = 15, bg="transparent")
+
+
+b
+
+
+```
+
+#Heatmap SIG Kme peptides
+
+```{r}
+#Import sig Kme WGCNA results 
+
+Sig_Kme_WGCNA <- read.csv("3.11.25_Sig_Kme_minmodsize10_WGCNA_Result.csv")
+
+#Add WGCNA color mods
+#inner_join by Format4_unique
+All_Sig_Kme <- inner_join(All_Sig_Kme,Sig_Kme_WGCNA[,c(1:2)], by = "Format4_unique")
+
+```
+
+```{r}
+#add WGCNA moduleColor to "Data_Color_Mod" meta file , "data" column and "moduleColor" column
+
+Data_Color_Mod_2 <- All_Sig_Kme[,c(62,59,64)]
+
+rownames(Data_Color_Mod_2) <- Data_Color_Mod_2[,1]
+Data_Color_Mod_2 <- Data_Color_Mod_2[-c(1)]
+```
+
+
+```{r all protein averages}
+
+#plot Kme pep abundance norm to protein abundance
+#note: cannot have duplicate row.names
+
+Sig_Kme_pheat <- All_Sig_Kme[,c(41:52)] #norm Kme abund
+row.names(Sig_Kme_pheat) <- All_Sig_Kme$Gene_Format4unique_corr_Phospho
+
+Sig_Kme_pheat <- as.matrix(Sig_Kme_pheat)
+
+library(pheatmap)
+cal_z_score <- function(x){
+  (x - mean(x)) / sd(x)
+}
+ 
+Sig_Kme_zscore <- t(apply(Sig_Kme_pheat, 1, cal_z_score))
+Sig_Kme_zscore  <- na.omit(Sig_Kme_zscore)
+
+```
+
+#Figure 5A
+#SIGNIFICANT KME Peptides TRYPSIN & CHYMO (N=79 peptides)
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+#z score norm abundance, annotations = chymo, trypsin 
+
+#Specify color for each condition
+
+#Row names should be Kme site
+
+color=list(Data=c("Chymo"= "grey", "Trypsin"="black"))
+color=list(moduleColor=c("turquoise" = "turquoise", "blue"="blue","brown" = "brown"))
+
+b<- pheatmap(Sig_Kme_zscore,
+             color = myColor,
+             scale = "none",
+             cellwidth = 15,
+             fontsize_row = 7,
+             main = "Z-score norm Kme peptide abundance (n=79)",
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = T,
+            annotation_colors = color,
+             annotation_col= Sample_Meta,
+             annotation_row = Data_Color_Mod_2 ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+
+dev.off()
+ggsave("Heatmap_zscore_Trypsin_Chymo_SIG_Kme_peptides_WGCNA.svg",b, device = "svg", height= 8, width = 15, bg="transparent")
+
+
+b
+
+
+```
+
+```{r}
+#make column with row number. this column needs to be a character column so we can inner_join later
+Trypsin_Kme$row <- 1:120
+Trypsin_Kme$row <- as.character(Trypsin_Kme$row)
+
+Chymo_Kme$row <- 1:26
+Chymo_Kme$row <- as.character(Chymo_Kme$row)
+```
+
+
+#Figure S11
+```{r linear model across biological replicates}
+
+x_D0<- Trypsin_Kme[,c(41:44)]
+x_D2<-Trypsin_Kme[,c(45:48)]
+x_D6<- Trypsin_Kme[,c(49:52)]
+
+
+a<-ggpairs(log2(x_D0),
+        title = "Correlation between Day 0 Biological Replicates Trypsin Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+b<-ggpairs(log2(x_D2),
+        title = "Correlation between Day 2 Biological Replicates Trypsin Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+c<-ggpairs(log2(x_D6),
+        title = "Correlation between Day 6 Biological Replicates Trypsin Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+
+a
+b
+c
+
+#save as svg file
+ggsave("GGpairs_linear_modeling_Day0_bio_reps_Trypsin_Kme.svg", a, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day2_bio_reps_Trypsin_Kme.svg", b, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day6_bio_reps_Trypsin_Kme.svg", c, device = "svg", height = 5, width = 7)
+```
+
+
+#Figure S11
+```{r linear model across biological replicates}
+x_D0<- Chymo_Kme[,c(41:44)]
+x_D2<-Chymo_Kme[,c(45:48)]
+x_D6<- Chymo_Kme[,c(49:52)]
+
+a<-ggpairs(log2(x_D0),
+        title = "Correlation between Day 0 Biological Replicates Chymo Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+b<-ggpairs(log2(x_D2),
+        title = "Correlation between Day 2 Biological Replicates Chymo Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+c<-ggpairs(log2(x_D6),
+        title = "Correlation between Day 6 Biological Replicates Chymo Kme peptides",
+        xlab = "Log2 norm Kme peptide abundance",
+        ylab = "Log2 norm Kme peptide abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+
+a
+b
+c
+
+#save as svg file
+ggsave("GGpairs_linear_modeling_Day0_bio_reps_Chymo_Kme.svg", a, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day2_bio_reps_Chymo_Kme.svg", b, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day6_bio_reps_Chymo_Kme.svg", c, device = "svg", height = 5, width = 7)
+
+
+```

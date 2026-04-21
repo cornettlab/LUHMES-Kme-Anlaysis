@@ -1,0 +1,502 @@
+---
+title: "Kme_peptide_abundances_sites_of_interest"
+output: html_document
+
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(reshape2)
+library(GGally)
+library(dplyr)
+library(stringr)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+library(tidyr)
+library(ggpubr)
+
+
+library(extrafont)
+library(rstatix)
+library(ggsimplestats)
+```
+
+
+```{r}
+#All Trypsin sites
+Trypsin_Abundances<- read.csv("Trypsin_Protein_Kme_norm_Kme_abund_pvalues.csv")
+
+#All Chymo sites
+Chymo_Abundances <- read.csv("Chymo_Protein_Kme_norm_Kme_abund_pvalues.csv")
+
+```
+
+#want a df with columns where each row is for: Format_4; Diff Day; Protein abundance; Kme abundance; norm Kme abundance
+
+```{r}
+library(reshape2)
+Trypsin_protein_melt <- melt(Trypsin_Abundances[,c(25:27,5:16)])
+Trypsin_Kme_melt <- melt(Trypsin_Abundances[,c(25:27, 29:40)])
+Trypsin_norm_Kme_melt <- melt(Trypsin_Abundances[,c(25:27,41:52)])
+
+colnames(Trypsin_protein_melt)[5] <- "Protein"
+colnames(Trypsin_Kme_melt)[5] <- "Kme"
+colnames(Trypsin_norm_Kme_melt)[5] <- "Normalized_Kme"
+```
+
+```{r}
+Trypsin_Abundances_melted_df <- cbind(Trypsin_protein_melt, "Kme_peptide" = Trypsin_Kme_melt[,5], "Protein_norm_Kme_peptide" = Trypsin_norm_Kme_melt[,5])
+
+library(stringr)
+
+Trypsin_variable_df <- str_split_fixed(Trypsin_Abundances_melted_df$variable, "_", 3)
+Trypsin_Abundances_melted_df <- cbind(Trypsin_Abundances_melted_df, "Diff_Day"= Trypsin_variable_df[,1])
+```
+
+#Figure 7B
+#Trypsin
+#ETFB-K200-m3
+#P38117-K200-m3 -> [R].YATLPNIMKAK.[K] - P38117-K200-m3 
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[R].YATLPNIMKAK.[K] - P38117-K200-m3")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[R].YATLPNIMKAK.[K] - P38117-K200-m3 (Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)#+
+  scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) #+
+ # stat_compare_means(method = "anova",vjust = 1)
+
+x
+#dev.off()
+ggsave("ETFB-P38117-K200-m3;[R].YATLPNIMKAK.[K] - P38117-K200-m3.STATS.svg", x, device = "svg", height = 3, width = 3)
+``` 
+
+#Figure 7C
+#Trypsin
+#EEF1A2-K55-m2
+#Q05639-K55-m2 -> [K].GSFKYAWVLDK.[L] - Q05639-K55-m2
+
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[K].GSFKYAWVLDK.[L] - Q05639-K55-m2")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[K].GSFKYAWVLDK.[L] - Q05639-K55-m2 (Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("EEF1A2-[K].GSFKYAWVLDK.[L] - Q05639-K55-m2.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 7C
+#Trypsin
+#Q05639-K55-m3 -> [K].GSFKYAWVLDK.[L] - Q05639-K55-m3
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[K].GSFKYAWVLDK.[L] - Q05639-K55-m3")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[K].GSFKYAWVLDK.[L] - Q05639-K55-m3(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("EEF1A2-[K].GSFKYAWVLDK.[L] - Q05639-K55-m3.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+
+```{r}
+#Import proteome data for METTL13 (Q8N6R)
+
+METTL13 <- read.csv("EEF1A2_K55_METTL13.csv")
+```
+
+
+#Figure 7C
+#Trypsin
+#METTL13 Q8N6R0
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- METTL13
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("METTL13")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("METTL13(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("METTL13.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 7A
+#Trypsin
+#2 peptides for HNRNPU-K462-m3
+#[K].EVLAGRPLFPHVLCHNCAVEFNFGQK.[E] - Q00839-K462-m3 (2 PSMs)
+#[K].EVLAGRPLFPHVLCHNCAVEFNFGQK.[E] - Q00839-K462-m3.1 (1 PSM) - note: no sig change with either peptide, so will just show peptide with highest PSM 
+#Q00839-K462-m3
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+#here doing unique format 4 b/c 2 peptides for same Format3
+test_df <- filter(Trypsin_Abundances_melted_df, unique_Format4 == "[K].EVLAGRPLFPHVLCHNCAVEFNFGQK.[E] - Q00839-K462-m3")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[K].EVLAGRPLFPHVLCHNCAVEFNFGQK.[E] - Q00839-K462-m3(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("HNRNPU-[K].EVLAGRPLFPHVLCHNCAVEFNFGQK.[E] - Q00839-K462-m3.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+
+#Kme sites of interest:
+
+#Trypsin Sites:
+#Q13885-K19-m3 (TUBB2A)
+#P39880-K1266-m2 (CUX1)
+#Q9BZJ0-K445-m1 (CRNKL1)
+
+#Chymo Sites:
+#Q9UNW9-K424-m3/ Q9UNW9-K427-m3 (NOVA2- Chymo)
+
+
+#Figure 6B
+#Trypsin
+#TUBB2A
+#Q13885-K19-m3
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[R].EIVHIQAGQCGNQIGAK.[F] - Q13885-K19-m3")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[R].EIVHIQAGQCGNQIGAK.[F] - Q13885-K19-m3(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("TUBB2A-[R].EIVHIQAGQCGNQIGAK.[F] - Q13885-K19-m3.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 6F
+#Trypsin
+#P39880-K1266-m2 (CUX1)
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[R].AYQQKPYPSPK.[T] - P39880-K1266-m2")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[R].AYQQKPYPSPK.[T] - P39880-K1266-m2(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("Homeobox_protein_CUX1-[R].AYQQKPYPSPK.[T] - P39880-K1266-m2.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 6E
+#Trypsin
+#Q9BZJ0-K445-m1 (CRNKL1)
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[R].ISKQDAQELFK.[N] - Q9BZJ0-K445-m1")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[R].ISKQDAQELFK.[N] - Q9BZJ0-K445-m1(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("Crooked_neck-[R].ISKQDAQELFK.[N] - Q9BZJ0-K445-m1.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 6C
+#Trypsin
+#P23528-K144-m1 (Cofilin1)
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, Format4 == "[K].HELQANCYEEVKDR.[C] - P23528-K144-m1")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[K].HELQANCYEEVKDR.[C] - P23528-K144-m1(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("Cofilin1_[K].HELQANCYEEVKDR.[C] - P23528-K144-m1.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Figure 6A
+#Trypsin
+#Calmodulin (sig)
+#[R].HVMTNLGEKLTDEEVDEMIR.[E] - P0DP25-K116-m3.1
+
+```{r}
+library(extrafont)
+loadfonts(device="win")
+library(tidyr)
+library(rstatix)
+library(ggsimplestats)
+
+test_df <- filter(Trypsin_Abundances_melted_df, unique_Format4 == "[R].HVMTNLGEKLTDEEVDEMIR.[E] - P0DP25-K116-m3.1")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[R].HVMTNLGEKLTDEEVDEMIR.[E] - P0DP25-K116-m3.1(Trypsin)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("Calmodulin3_K116-m3_P0DP25-K116-m3.1.STATS.svg", x, device = "svg", height = 4, width = 3)
+``` 
+
+#Chymo Sites:
+
+```{r}
+library(reshape2)
+Chymo_protein_melt <- melt(Chymo_Abundances[,c(25:27,5:16)])
+Chymo_Kme_melt <- melt(Chymo_Abundances[,c(25:27, 29:40)])
+Chymo_norm_Kme_melt <- melt(Chymo_Abundances[,c(25:27,41:52)])
+
+colnames(Chymo_protein_melt)[5] <- "Protein"
+colnames(Chymo_Kme_melt)[5] <- "Kme"
+colnames(Chymo_norm_Kme_melt)[5] <- "Normalized_Kme"
+```
+
+```{r}
+Chymo_Abundances_melted_df <- cbind(Chymo_protein_melt, "Kme_peptide" = Chymo_Kme_melt[,5], "Protein_norm_Kme_peptide" = Chymo_norm_Kme_melt[,5])
+
+library(stringr)
+
+Chymo_variable_df <- str_split_fixed(Chymo_Abundances_melted_df$variable, "_", 3)
+Chymo_Abundances_melted_df <- cbind(Chymo_Abundances_melted_df, "Diff_Day"= Chymo_variable_df[,1])
+```
+
+#Figure 6D
+#Q9UNW9-K424-m3/ Q9UNW9-K427-m3 (NOVA2- Chymo)
+#same peptide for both sites
+```{r}
+#library(extrafont)
+#loadfonts(device="win")
+#library(tidyr)
+#library(rstatix)
+#library(ggsimplestats)
+
+test_df <- filter(Chymo_Abundances_melted_df, Format4 == "[L].VGAILGKGGKTLVEY.[Q] - Q9UNW9-K424-m3")
+test_df$BioRep <- c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+p <- test_df %>% 
+  pivot_longer(cols = c("Protein_norm_Kme_peptide")) %>% 
+  #pivot_longer(cols = c("Norm_Kme")) %>% 
+  ggplot(aes(Diff_Day, value)) + 
+  geom_point(aes(color = Diff_Day,shape=BioRep), width = 0.2) + 
+  stat_summary(geom = "crossbar", color = "black", fun = mean) + 
+  facet_wrap(~name, scales = "free_y") +
+  guides(color = FALSE) + theme(text=element_text(size=25, 
+        family="Arial")) + theme_bw()
+
+#adding standard deviation bars
+x <- p + stat_summary(fun.data="mean_sdl", fun.args = list(mult=1), 
+                 geom="crossbar", width=0.25) + ggtitle("[L].VGAILGKGGKTLVEY.[Q] - Q9UNW9-K424-427-m3(Chymo)") + xlab("Differentiation Day") + ylab("Abundance") +  
+  stat_tukeyHSD(step.increase = 0.1,
+                vjust = -0.1)+
+scale_y_continuous(expand = expansion(mult = c(0.1,0.325))) +
+ stat_compare_means(method = "anova",vjust = 1)
+
+x
+dev.off()
+ggsave("NOVA2-[L].VGAILGKGGKTLVEY.[Q] - Q9UNW9-K424-427-m3.svg", x, device = "svg", height = 4, width = 3)
+``` 

@@ -1,0 +1,577 @@
+---
+title: "Comparing_Trypsin_Chymo_Kme_peptides"
+output: html_document
+---
+
+#The output from this code (unique Kme sites and unique methylated proteins) was used to generate Figures 4A and 4B (made in PRISM)
+#Note: the raw numbers were converted to percentages for the graphs made in PRISM
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+#All Kme peptides site confidence >=90 (Detected)
+
+Trypsin_Kme <- read.csv("Trypsin_methylsites_v2_AMMENDED.csv") #212 Kme peptides
+Chymo_Kme <- read.csv("CHYMO_methylsites_v2_AMMENDED.csv") #91 Kme peptides
+
+#Add column with Format4
+Trypsin_Kme$Format4 <-  paste(Trypsin_Kme$Annotated.Sequence,"-", Trypsin_Kme$Format3)
+Chymo_Kme$Format4 <-  paste(Chymo_Kme$Annotated.Sequence,"-", Chymo_Kme$Format3)
+
+#Add column with data set
+
+Trypsin_Kme$dataset <- "Trypsin"
+Chymo_Kme$dataset <- "Chymo"
+
+#All quantified Kme peptides 
+
+Trypsin_Kme_quant <- na.omit(Trypsin_Kme)
+Chymo_Kme_quant <- na.omit(Chymo_Kme)
+
+#All quantified Kme peptides with Kme abundances normalized to protein abundances
+
+Trypsin_quant_and_normtoprotein <- read.csv("Trypsin_Protein_Kme_norm_Kme_abund_pvalues.csv")
+
+Chymo_quant_and_normtoprotein <- read.csv("Chymo_Protein_Kme_norm_Kme_abund_pvalues.csv") #26 Kme peptides
+
+#Stat different quantified Kme sites with abundances norm to protein abundances
+
+Trypsin_sigKme <- read.csv("Trypsin_STAT_Sig_Kme_protein_Kme_normKme.csv") #75 Kme peptides
+
+Chymo_sigKme <- read.csv("Chymo_STAT_Sig_Kme_protein_Kme_normKme.csv") #4 Kme peptides
+
+```
+
+
+#Make new df combining ALL Kme peptides
+
+```{r}
+#Annotated.seq, Accession, Format3, Form4, dataset
+
+All_Kme_peptides <- rbind(Chymo_Kme[c(2,69,75:76,77)], Trypsin_Kme[c(2,46,52:53,54)])
+
+#All Kme peptides
+
+length(unique(All_Kme_peptides$U1)) #222
+length(unique(All_Kme_peptides$Format3)) #273
+length(unique(All_Kme_peptides$Format4)) #293
+length(unique(All_Kme_peptides$Annotated.Sequence)) #257
+
+```
+
+
+#Make new df combining QUANT Kme peptides
+
+```{r}
+#Annotated.seq, Accession, Format3, Form4
+
+All_quant_Kme_peptides <- rbind(Chymo_Kme_quant[c(2,69,75:76)], Trypsin_Kme_quant[c(2,46,52:53)])
+
+#All quant peptides
+
+length(unique(All_quant_Kme_peptides$U1)) # 140
+length(unique(All_quant_Kme_peptides$Format3)) # 171
+length(unique(All_quant_Kme_peptides$Format4)) # 185
+length(unique(All_quant_Kme_peptides$Annotated.Sequence)) # 166
+
+```
+
+#Make new df combining QUANT norm to protein abund Kme peptides
+
+```{r}
+#Annotated.seq, Accession, Format3, Form4
+
+All_quant_and_normtoprotein_Kme_peptides <- rbind(Chymo_quant_and_normtoprotein[c(1,22,2,25:26)], Trypsin_quant_and_normtoprotein[c(1,22,2,25:26)])
+
+
+#All quant peptides
+
+length(unique(All_quant_and_normtoprotein_Kme_peptides$Accession)) # 98
+length(unique(All_quant_and_normtoprotein_Kme_peptides$Format3)) # 127
+length(unique(All_quant_and_normtoprotein_Kme_peptides$Format4)) # 141
+length(unique(All_quant_and_normtoprotein_Kme_peptides$Annotated.Sequence)) # 124
+
+```
+
+```{r}
+#write.csv(All_quant_and_normtoprotein_Kme_peptides, "TrypsinandChymo_quant_and_normtoprotein_Kme_peptides.csv",row.names=FALSE)
+```
+
+#Make new df combining STAT sig Kme
+
+```{r}
+#Annotated.seq, Accession, Format3, Form4
+
+All_STAT_sig_Kme_peptides <- rbind(Chymo_sigKme[c(1,22,2,25:26)], Trypsin_sigKme[c(1,22,2,25:26)])
+
+
+#All Stat sig peptides
+
+length(unique(All_STAT_sig_Kme_peptides$Accession)) # 57
+length(unique(All_STAT_sig_Kme_peptides$Format3)) # 74
+length(unique(All_STAT_sig_Kme_peptides$Format4)) # 78
+length(unique(All_STAT_sig_Kme_peptides$Annotated.Sequence)) # 68
+```
+
+```{r}
+#write.csv(All_STAT_sig_Kme_peptides, "TrypsinandChymo_STAT_sig_Kme_peptides.csv",row.names=FALSE)
+```
+
+
+#write.csv with Trypsin and Chymo detected, quant, norm to protein, and stat sig
+
+```{r}
+#write.csv(Chymo_Kme, "Chymo_Kme_detected.csv",row.names=FALSE)
+#write.csv(Chymo_Kme_quant, "Chymo_Kme_quant.csv",row.names=FALSE)
+
+#write.csv(Trypsin_Kme, "Trypsin_Kme_detected.csv",row.names=FALSE)
+#write.csv(Trypsin_Kme_quant, "Trypsin_Kme_quant.csv",row.names=FALSE)
+
+#write.csv(Chymo_quant_and_normtoprotein, "Chymo_quant_and_normtoprotein.csv",row.names=FALSE)
+#write.csv(Trypsin_quant_and_normtoprotein, "Trypsin_quant_and_normtoprotein.csv",row.names=FALSE)
+
+#write.csv(Chymo_sigKme, "Chymo_sigKme.csv",row.names=FALSE)
+#write.csv(Trypsin_sigKme, "Trypsin_sigKme.csv",row.names=FALSE)
+```
+
+
+#Comparing Kme Sites detected and quantified in Trypsin vs Chymo vs PhosphoSite Plus
+
+
+```{r}
+#Import Kme sites (by Format 3) from PhosphositePlus (Downloaded August 2024)
+
+Phospho <- read.csv("PhosphoSitePlus_kme_Downloaded_Jan12th2025.csv")
+
+#Add methyl state column to PhosphoSite
+
+library(stringr)
+X <- as.data.frame(str_split_fixed(Phospho$MOD_RSD,"-",2))
+Phospho$Methyl_state <- c(X$V2)
+
+library(dplyr)
+Phospho_m1 <- Phospho %>% filter (Methyl_state == "m1")
+Phospho_m2 <- Phospho %>% filter (Methyl_state == "m2")
+Phospho_m3 <- Phospho %>% filter (Methyl_state == "m3")
+```
+
+#Total Kme sites (Format 3) and Corresponding unique proteins (unique accessions) for PhosphoSite
+```{r}
+#Phospho
+
+#Kme Sites (Format3)
+
+length(unique(Phospho_m1$Format3))
+length(unique(Phospho_m2$Format3))
+length(unique(Phospho_m3$Format3))
+length(unique(Phospho$Format3))
+
+#Proteins corresponding to Kme Sites (Accession)
+
+length(unique(Phospho_m1$Accession))
+length(unique(Phospho_m2$Accession))
+length(unique(Phospho_m3$Accession))
+length(unique(Phospho$Accession))
+
+```
+
+```{r}
+#Add methyl state column to Trypsin Detected
+
+#parse out Format3 
+
+Trypsin_Kme_m1 <- Trypsin_Kme %>% filter (Methyl_state == "m1")
+Trypsin_Kme_m2 <- Trypsin_Kme %>% filter (Methyl_state == "m2")
+Trypsin_Kme_m3 <- Trypsin_Kme %>% filter (Methyl_state == "m3")
+
+#Add methyl state column to Chymo Detected
+
+Chymo_Kme_m1 <- Chymo_Kme %>% filter (Methyl_state == "m1")
+Chymo_Kme_m2 <- Chymo_Kme %>% filter (Methyl_state == "m2")
+Chymo_Kme_m3 <- Chymo_Kme %>% filter (Methyl_state == "m3")
+
+```
+
+```{r}
+Trypsin_Kme$DataSet <- c("Trypsin")
+Chymo_Kme$DataSet <- c("Chymo")
+
+```
+
+```{r}
+
+Trypsin_only <- anti_join(Trypsin_Kme[,c(2,46,50,52,55)],Chymo_Kme[,c(2, 69, 73, 75,78)], by = "Format3")
+Chymo_only <- anti_join(Chymo_Kme[,c(2, 69, 73, 75,78)], Trypsin_Kme[,c(2,46,50,52,55)],by = "Format3")
+```
+
+```{r}
+#Determine which Kme sites are detected (Format3) in both Trypsin and Chymo data sets
+
+Trypsin_and_Chymo <- inner_join(Trypsin_Kme[,c(2,46,50,52,55)],Chymo_Kme[,c(2, 69, 73, 75,78)], by = "Format3")
+
+#6 Kme sites detected in both trypsin and chymo data sets
+
+#P84243-K80-m1 #row 25
+#Q969Q0-K53-m1 #row 47
+#P68104-K165-m2 #row 79
+#P68104-K172-m2 #row 84
+#P84243-K80-m2  #row 88
+#P68104-K172-m3 #row 156
+
+#all 6 quant and norm to protein for chymo
+#all except for P68104-K172-m3 quant and norm to protein for trypsin
+
+#unique shared format3's 
+Trypsin_and_Chymo_shared <- Trypsin_and_Chymo[!duplicated(Trypsin_and_Chymo$Format3), ] #6 Kme sites
+Trypsin_and_Chymo_shared <- Trypsin_and_Chymo_shared[,c(1:5)]
+colnames(Trypsin_and_Chymo_shared) <- c("Annotated.Sequence","U1","Methyl_state","Format3","DataSet")
+Trypsin_and_Chymo_shared$DataSet <- c("Trypsin_and_Chymo")
+
+```
+
+```{r}
+#Unique Format 3 for all sites
+
+Format3_TrypandChy_Det <- rbind(Trypsin_only, Chymo_only, Trypsin_and_Chymo_shared)
+Unique_Format3_TrypandChy_Det <- Format3_TrypandChy_Det[!duplicated(Format3_TrypandChy_Det$Format3), ] #273 Kme sites
+```
+
+```{r}
+#NOTE: for comparison to phosphosite plus, need to change a few things that are annotated in a different way in our data vs phospho
+
+#same Kme site detected in our study and phosphpo on calmodulin; In Phospho, P0DP23 (Calmodulin 1); and in our data,  P0DP25 (calmodulin 3); both have same aa sequence
+
+#also, in our study histone sites are annotated as being at a K residue that is 1 higher than annotated in phospho
+
+#Format 3 for trypsin and chymo combined but adjusted to match phoshpo annotation 
+
+Format3_TrypandChy_Det_2 <- read.csv("All_Kme_peptides_uniqeFormat3_Trypsin_Chymo_adj_for_comp_Phospho.csv")
+
+Unique_Format3_TrypandChy_Det <- Format3_TrypandChy_Det_2[!duplicated(Format3_TrypandChy_Det_2$Format3), ] #273 Kme sites
+```
+
+```{r}
+Trypsin_and_Chymo_Det <- Format3_TrypandChy_Det 
+```
+
+
+#Total Kme sites (Format 3) and Corresponding unique proteins (unique accessions) for this study (Trypsin + Chymo)
+```{r}
+#Add methyl state column to Chymo Detected
+
+Trypsin_and_Chymo_Det_m1 <- Trypsin_and_Chymo_Det %>% filter (Methyl_state == "m1")
+Trypsin_and_Chymo_Det_m2 <- Trypsin_and_Chymo_Det %>% filter (Methyl_state == "m2")
+Trypsin_and_Chymo_Det_m3 <- Trypsin_and_Chymo_Det %>% filter (Methyl_state == "m3")
+
+#Kme Sites (Format3)
+
+length(unique(Trypsin_and_Chymo_Det_m1$Format3))
+length(unique(Trypsin_and_Chymo_Det_m2$Format3))
+length(unique(Trypsin_and_Chymo_Det_m3$Format3))
+length(unique(Trypsin_and_Chymo_Det$Format3))
+
+#Proteins corresponding to Kme Sites (U1)
+
+length(unique(Trypsin_and_Chymo_Det_m1$U1))
+length(unique(Trypsin_and_Chymo_Det_m2$U1))
+length(unique(Trypsin_and_Chymo_Det_m3$U1))
+length(unique(Trypsin_and_Chymo_Det$U1))
+
+```
+
+#Overlap between Hanquier 2025 and PhosphoSite 
+```{r}
+#Unique Format 3 for all sites
+
+Us_v_Phospho <- inner_join(Unique_Format3_TrypandChy_Det, Phospho[,c(1,2,11)] , by = "Format3")
+
+Us_v_Phospho_m1 <- Us_v_Phospho %>% filter (Methyl_state == "m1")
+Us_v_Phospho_m2 <- Us_v_Phospho %>% filter (Methyl_state == "m2")
+Us_v_Phospho_m3 <- Us_v_Phospho %>% filter (Methyl_state == "m3")
+
+#Kme Sites (Format3)
+
+length(unique(Us_v_Phospho_m1$Format3))
+length(unique(Us_v_Phospho_m2$Format3))
+length(unique(Us_v_Phospho_m3$Format3))
+length(unique(Us_v_Phospho$Format3))
+
+```
+
+#Unique to this study vs PhosphoSite
+
+```{r}
+#Unique Format 3 for all sites
+
+Hanquier_only <- anti_join(Unique_Format3_TrypandChy_Det, Phospho[,c(1,11)] , by = "Format3")
+
+Hanquier_only_m1 <- Hanquier_only %>% filter (Methyl_state == "m1")
+Hanquier_only_m2 <- Hanquier_only %>% filter (Methyl_state == "m2")
+Hanquier_only_m3 <- Hanquier_only %>% filter (Methyl_state == "m3")
+
+#Kme Sites (Format3)
+
+length(unique(Hanquier_only_m1$Format3))
+length(unique(Hanquier_only_m2$Format3))
+length(unique(Hanquier_only_m3$Format3))
+length(unique(Hanquier_only$Format3))
+
+```
+
+#Unique to PhosphoSite
+
+```{r}
+#Unique Format 3 Phospho 
+
+Phospho_only <- anti_join(Phospho[,c(1,11,17,2)] , Unique_Format3_TrypandChy_Det, by = "Format3")
+
+Phospho_only_m1 <- Phospho_only %>% filter (Methyl_state == "m1")
+Phospho_only_m2 <- Phospho_only %>% filter (Methyl_state == "m2")
+Phospho_only_m3 <- Phospho_only %>% filter (Methyl_state == "m3")
+
+#Kme Sites (Format3)
+
+length(unique(Phospho_only_m1$Format3))
+length(unique(Phospho_only_m2$Format3))
+length(unique(Phospho_only_m3$Format3))
+length(unique(Phospho_only$Format3))
+
+
+```
+
+```{r}
+Hanquier_only$Source <- c("Hanquier")
+Phospho_only$Source <- c("PhosphoSite")
+Us_v_Phospho$Source <- c("Hanquier_and_PhosphoSite")
+colnames(Us_v_Phospho)[1] <- "Accession"
+```
+
+
+#All Kme events 
+
+```{r}
+
+
+Hanquier_Phosho_All_Format3 <- rbind(Hanquier_only[,c("Accession","Methyl_state","Format3","Source")], Phospho_only[,c("Accession","Methyl_state","Format3","Source")], Us_v_Phospho[,c("Accession","Methyl_state","Format3","Source")]) #5600 Kme sites
+
+
+#Unique Format 3 Phospho 
+
+All_m1 <- Hanquier_Phosho_All_Format3 %>% filter (Methyl_state == "m1")
+All_m2 <- Hanquier_Phosho_All_Format3 %>% filter (Methyl_state == "m2")
+All_m3 <- Hanquier_Phosho_All_Format3 %>% filter (Methyl_state == "m3")
+
+#Kme Sites (Format3)
+
+length(unique(All_m1$Format3))
+length(unique(All_m2$Format3))
+length(unique(All_m3$Format3))
+length(unique(Hanquier_Phosho_All_Format3$Format3))
+
+#Proteins corresponding to Kme Sites (U1)
+
+length(unique(All_m1$Accession))
+length(unique(All_m2$Accession))
+length(unique(All_m3$Accession))
+length(unique(Hanquier_Phosho_All_Format3$Accession))
+
+```
+
+```{r}
+#All unique proteins
+
+All_unique_prot <- Hanquier_Phosho_All_Format3[!duplicated(Hanquier_Phosho_All_Format3$Accession), ] 
+
+#Hanquier m1 through m3
+
+Hanquier_prot_m1 <- Unique_Format3_TrypandChy_Det %>% filter (Methyl_state == "m1")
+Hanquier_prot_m2 <- Unique_Format3_TrypandChy_Det  %>% filter (Methyl_state == "m2")
+Hanquier_prot_m3<- Unique_Format3_TrypandChy_Det  %>% filter (Methyl_state == "m3")
+
+#Phospho m1 through m3
+
+Phospho_prot_m1 <- Phospho %>% filter (Methyl_state == "m1")
+Phospho_prot_m2 <- Phospho  %>% filter (Methyl_state == "m2")
+Phospho_prot_m3<- Phospho  %>% filter (Methyl_state == "m3")
+```
+
+
+#Unique methylated proteins for each methyl state 
+```{r}
+#Hanquier protein only
+
+Hanquier_m1_only <- anti_join(Hanquier_prot_m1, Phospho_prot_m1, by ="Accession")
+Hanquier_m2_only <- anti_join(Hanquier_prot_m2, Phospho_prot_m2, by ="Accession")
+Hanquier_m3_only <- anti_join(Hanquier_prot_m3, Phospho_prot_m3, by ="Accession")
+Hanquier_prot_only <- anti_join(Unique_Format3_TrypandChy_Det, Phospho, by = "Accession" )
+
+length(unique(Hanquier_m1_only$Accession))
+length(unique(Hanquier_m2_only$Accession))
+length(unique(Hanquier_m3_only$Accession))
+length(unique(Hanquier_prot_only$Accession))
+
+#Phospho protein only
+
+Phospho_m1_only <- anti_join(Phospho_prot_m1, Hanquier_prot_m1, by ="Accession")
+Phospho_m2_only <- anti_join(Phospho_prot_m2, Hanquier_prot_m2, by ="Accession")
+Phospho_m3_only <- anti_join(Phospho_prot_m3, Hanquier_prot_m3, by ="Accession")
+Phospho_prot_only <- anti_join(Phospho,Unique_Format3_TrypandChy_Det, by = "Accession" )
+
+length(unique(Phospho_m1_only$Accession))
+length(unique(Phospho_m2_only$Accession))
+length(unique(Phospho_m3_only$Accession))
+length(unique(Phospho_prot_only$Accession))
+
+#Hanquier and Phospho protein overlap
+
+Phospho_Hanquier_m1 <- inner_join(Phospho_prot_m1, Hanquier_prot_m1, by ="Accession")
+Phospho_Hanquier_m2  <- inner_join(Phospho_prot_m2, Hanquier_prot_m2, by ="Accession")
+Phospho_Hanquier_m3 <- inner_join(Phospho_prot_m3, Hanquier_prot_m3, by ="Accession")
+Phospho_Hanquier_prot_overlap <- inner_join(Phospho,Unique_Format3_TrypandChy_Det, by = "Accession" )
+
+length(unique(Phospho_Hanquier_m1$Accession))
+length(unique(Phospho_Hanquier_m2$Accession))
+length(unique(Phospho_Hanquier_m3$Accession))
+length(unique(Phospho_Hanquier_prot_overlap$Accession))
+
+```
+
+#Comparing Trypsin and Chymo Kme sites and methylated proteins
+
+```{r}
+Trypsin_only <- anti_join(Trypsin_Kme[c("U1","Format3","Methyl_state")], Chymo_Kme[c("U1","Format3","Methyl_state")], by = "Format3")
+
+Trypsin_m1_only <- Trypsin_only  %>% filter (Methyl_state == "m1")
+Trypsin_m2_only <- Trypsin_only  %>% filter (Methyl_state == "m2")
+Trypsin_m3_only <- Trypsin_only  %>% filter (Methyl_state == "m3")
+
+#Kme sites
+length(unique(Trypsin_m1_only$Format3))
+length(unique(Trypsin_m2_only$Format3))
+length(unique(Trypsin_m3_only$Format3))
+length(unique(Trypsin_only$Format3))
+
+```
+```{r}
+Chymo_only <- anti_join(Chymo_Kme[c("U1","Format3","Methyl_state")], Trypsin_Kme[c("U1","Format3","Methyl_state")], by = "Format3")
+
+Chymo_m1_only <- Chymo_only  %>% filter (Methyl_state == "m1")
+Chymo_m2_only <- Chymo_only  %>% filter (Methyl_state == "m2")
+Chymo_m3_only <- Chymo_only  %>% filter (Methyl_state == "m3")
+
+#Kme sites
+length(unique(Chymo_m1_only$Format3))
+length(unique(Chymo_m2_only$Format3))
+length(unique(Chymo_m3_only$Format3))
+length(unique(Chymo_only$Format3))
+
+```
+
+```{r}
+#Trypsin_Chymo_Overlap
+
+Trypsin_Chymo_Overlap <- inner_join(Chymo_Kme[c("U1","Format3","Methyl_state")], Trypsin_Kme[c("U1","Format3","Methyl_state")], by = "Format3")
+
+Trypsin_Chymo_m1  <- Trypsin_Chymo_Overlap   %>% filter (Methyl_state.x == "m1")
+Trypsin_Chymo_m2 <- Trypsin_Chymo_Overlap   %>% filter (Methyl_state.x == "m2")
+Trypsin_Chymo_m3 <- Trypsin_Chymo_Overlap   %>% filter (Methyl_state.x == "m3")
+
+#Kme sites
+length(unique(Trypsin_Chymo_m1 $Format3))
+length(unique(Trypsin_Chymo_m2 $Format3))
+length(unique(Trypsin_Chymo_m3 $Format3))
+length(unique(Trypsin_Chymo_Overlap$Format3))
+
+```
+
+```{r}
+#Trypsin_Chymo All Kme Sites
+
+Trypsin_Chymo_all_m1  <- Unique_Format3_TrypandChy_Det   %>% filter (Methyl_state == "m1")
+Trypsin_Chymo_all_m2  <- Unique_Format3_TrypandChy_Det   %>% filter (Methyl_state == "m2")
+Trypsin_Chymo_all_m3  <- Unique_Format3_TrypandChy_Det   %>% filter (Methyl_state == "m3")
+
+#Kme sites
+length(unique(Trypsin_Chymo_all_m1$Format3))
+length(unique(Trypsin_Chymo_all_m2$Format3))
+length(unique(Trypsin_Chymo_all_m3$Format3))
+length(unique(Unique_Format3_TrypandChy_Det$Format3))
+
+```
+
+#Unique methylated proteins trypsin v Chymo
+
+```{r}
+Trypsin_prot_only <- anti_join(Trypsin_Kme[c("U1","Format3","Methyl_state")], Chymo_Kme[c("U1","Format3","Methyl_state")], by = "U1")
+
+Trypsin_prot_m1_only <- Trypsin_prot_only  %>% filter (Methyl_state == "m1")
+Trypsin_prot_m2_only <- Trypsin_prot_only  %>% filter (Methyl_state == "m2")
+Trypsin_prot_m3_only <- Trypsin_prot_only  %>% filter (Methyl_state == "m3")
+
+#Proteins
+length(unique(Trypsin_prot_m1_only$U1))
+length(unique(Trypsin_prot_m2_only$U1))
+length(unique(Trypsin_prot_m3_only$U1))
+length(unique(Trypsin_prot_only$U1))
+```
+
+#Unique methylated proteins trypsin v Chymo
+
+```{r}
+Chymo_prot_only <- anti_join(Chymo_Kme[c("U1","Format3","Methyl_state")],Trypsin_Kme[c("U1","Format3","Methyl_state")],  by = "U1")
+
+Chymo_prot_m1_only <- Chymo_prot_only  %>% filter (Methyl_state == "m1")
+Chymo_prot_m2_only <- Chymo_prot_only  %>% filter (Methyl_state == "m2")
+Chymo_prot_m3_only <- Chymo_prot_only  %>% filter (Methyl_state == "m3")
+
+#Proteins
+length(unique(Chymo_prot_m1_only$U1))
+length(unique(Chymo_prot_m2_only$U1))
+length(unique(Chymo_prot_m3_only$U1))
+length(unique(Chymo_prot_only$U1))
+```
+
+```{r}
+#Trypsin_Chymo_Overlap prot
+
+Trypsin_m1 <- Trypsin_Kme  %>% filter (Methyl_state == "m1")
+Trypsin_m2 <- Trypsin_Kme  %>% filter (Methyl_state == "m2")
+Trypsin_m3 <- Trypsin_Kme  %>% filter (Methyl_state == "m3")
+
+
+Chymo_m1 <- Chymo_Kme  %>% filter (Methyl_state == "m1")
+Chymo_m2 <- Chymo_Kme  %>% filter (Methyl_state == "m2")
+Chymo_m3 <- Chymo_Kme  %>% filter (Methyl_state == "m3")
+
+Trypsin_chymo_m1_overlap <- inner_join(Trypsin_m1[c("U1","Format3","Methyl_state")], Chymo_m1[c("U1","Format3","Methyl_state")], by = "U1")
+Trypsin_chymo_m2_overlap <- inner_join(Trypsin_m2[c("U1","Format3","Methyl_state")], Chymo_m2[c("U1","Format3","Methyl_state")], by = "U1")
+Trypsin_chymo_m3_overlap <- inner_join(Trypsin_m3[c("U1","Format3","Methyl_state")], Chymo_m3[c("U1","Format3","Methyl_state")], by = "U1")
+Trypsin_chymo_prot_overlap <- inner_join(Trypsin_Kme[c("U1","Format3","Methyl_state")], Chymo_Kme[c("U1","Format3","Methyl_state")], by = "U1")
+
+#Proteins
+length(unique(Trypsin_chymo_m1_overlap$U1))
+length(unique(Trypsin_chymo_m2_overlap$U1))
+length(unique(Trypsin_chymo_m3_overlap$U1))
+length(unique(Trypsin_chymo_prot_overlap$U1))
+
+```
+
+
+```{r}
+m1_prot <- rbind(Trypsin_prot_m1_only[c("U1")], Chymo_prot_m1_only[c("U1")], Trypsin_chymo_m1_overlap[c("U1")])
+m2_prot <- rbind(Trypsin_prot_m2_only[c("U1")], Chymo_prot_m2_only[c("U1")], Trypsin_chymo_m2_overlap[c("U1")])
+m3_prot <- rbind(Trypsin_prot_m3_only[c("U1")], Chymo_prot_m3_only[c("U1")], Trypsin_chymo_m3_overlap[c("U1")])
+all_prot <- rbind(Trypsin_Kme[c("U1")], Chymo_Kme[c("U1")], Trypsin_chymo_prot_overlap[c("U1")])
+  
+#Proteins
+length(unique(m1_prot$U1))
+length(unique(m2_prot$U1))
+length(unique(m3_prot$U1))
+length(unique(all_prot$U1))
+```

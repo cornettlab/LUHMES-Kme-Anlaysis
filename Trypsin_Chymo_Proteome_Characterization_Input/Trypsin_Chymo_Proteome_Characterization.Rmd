@@ -1,0 +1,1036 @@
+---
+title: "Trypsin_Chymo_Proteome_Characterization"
+output: html_document
+
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(stringr)
+library(GGally)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+library(EnhancedVolcano)
+```
+
+
+```{r}
+
+Trypsin_proteome <- read.csv("Trypsin_protein_pairwise_rel_Expression.csv")
+
+Chymo_proteome <- read.csv("Chymo_protein_pairwise_rel_Expression.csv")
+
+```
+
+#Trypsin 
+
+#volcano plots: x-axis (Av log2 FC rel D0) and y-axis (-log10 adj-p for pairwise comparison); Figure S6
+```{r}
+
+#Trypsin Log2 FC D2 vs D0, D6 vs D0, D6 vs D2
+
+#log2 FC D2 vs D0
+Trypsin_proteome$log2_D2relD0_Rep1 <- log2(Trypsin_proteome$FC_D2_rel_D0_Rep1)
+Trypsin_proteome$log2_D2relD0_Rep2 <- log2(Trypsin_proteome$FC_D2_rel_D0_Rep2)
+Trypsin_proteome$log2_D2relD0_Rep3 <- log2(Trypsin_proteome$FC_D2_rel_D0_Rep3)
+Trypsin_proteome$log2_D2relD0_Rep4 <- log2(Trypsin_proteome$FC_D2_rel_D0_Rep4)
+
+#average of log2FC D2 rel D0 
+Trypsin_proteome$AV_log2_D2relD0 <- rowMeans(Trypsin_proteome[,44:47])
+
+#log2 FC D6 vs D0
+Trypsin_proteome$log2_D6relD0_Rep1 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep1)
+Trypsin_proteome$log2_D6relD0_Rep2 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep2)
+Trypsin_proteome$log2_D6relD0_Rep3 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep3)
+Trypsin_proteome$log2_D6relD0_Rep4 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep4)
+
+#average of log2FC D6 rel D0 
+Trypsin_proteome$AV_log2_D6relD0 <- rowMeans(Trypsin_proteome[,49:52])
+
+#log2 FC D6 vs D2
+Trypsin_proteome$log2_D6relD2_Rep1 <- log2(Trypsin_proteome$FC_D6_rel_D2_Rep1)
+Trypsin_proteome$log2_D6relD2_Rep2 <- log2(Trypsin_proteome$FC_D6_rel_D2_Rep2)
+Trypsin_proteome$log2_D6relD2_Rep3 <- log2(Trypsin_proteome$FC_D6_rel_D2_Rep3)
+Trypsin_proteome$log2_D6relD2_Rep4 <- log2(Trypsin_proteome$FC_D6_rel_D2_Rep4)
+
+#average of log2FC D6 rel D2 
+Trypsin_proteome$AV_log2_D6relD2 <- rowMeans(Trypsin_proteome[,54:57])
+```
+
+```{r}
+#columns with -log10 p-value for multiple comparisons testing
+
+Trypsin_proteome$neglog10_D2vD0 <- -log10(Trypsin_proteome$D2.D0)
+
+Trypsin_proteome$neglog10_D6vD0 <- -log10(Trypsin_proteome$D6.D0)
+
+Trypsin_proteome$neglog10_D6vD2 <- -log10(Trypsin_proteome$D6.D2)
+```
+
+#Enhanced volcano Trypsin D2 vs D0
+
+```{r}
+#Trypsin D2 vs D0
+
+Trypsin_D2vD0_UP_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D2relD0 >0 & D2.D0 < 0.05) #2182
+Trypsin_D2vD0_DOWN_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D2relD0 < 0 & D2.D0 < 0.05) #1498
+Trypsin_D2vD0_ns <- Trypsin_proteome %>% filter(D2.D0 >= 0.05) #1748
+
+```
+#Figure S6
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+#Average log2(D2 vs D0)
+#Average log2(D6 vs D0)
+#Average log2(D6 vs D2)
+
+# create custom key-value pairs for up and down-regulated genes
+#p-adj for pairwise comparison < 0.05 = meets cut-off
+
+
+keyvals <- ifelse( 
+  Trypsin_proteome$AV_log2_D2relD0 <0 & 
+    Trypsin_proteome$D2.D0 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Trypsin_proteome$AV_log2_D2relD0 > 0 & Trypsin_proteome$D2.D0 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 1498 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 2182 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 1498 proteins", "Upregulated: 2182 proteins", "Not sig.")
+
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Trypsin_proteome,
+lab = NA,#labels
+x = 'AV_log2_D2relD0',
+y = 'D2.D0', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Trypsin Diff Day 2 vs Day 0',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 1498 proteins','Upregulated: 2182 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-6, 6),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Trypsin_proteome_D2vsD0.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+```
+
+
+#Enhanced volcano Trypsin D6 vs D0
+#Figure S6
+```{r}
+#Trypsin D6 vs D0
+
+Trypsin_D6vD0_UP_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D6relD0 >0 & D6.D0 < 0.05) #2183
+Trypsin_D6vD0_DOWN_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D6relD0 < 0 & D6.D0 < 0.05) #2183
+Trypsin_D6vD0_ns <- Trypsin_proteome %>% filter(D6.D0 >= 0.05) #1062
+
+```
+
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+keyvals <- ifelse( 
+  Trypsin_proteome$AV_log2_D6relD0 <0 & 
+    Trypsin_proteome$D6.D0 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Trypsin_proteome$AV_log2_D6relD0 > 0 & Trypsin_proteome$D6.D0 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 2183 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 2183 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 2183 proteins", "Upregulated: 2183 proteins", "Not sig.")
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Trypsin_proteome,
+lab = NA,#labels
+x = 'AV_log2_D6relD0',
+y = 'D6.D0', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Trypsin Diff Day 6 vs Day 0',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 2183 proteins','Upregulated: 2183 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-6, 6),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Trypsin_proteome_D6vsD0.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+```
+
+
+#Enhanced volcano Trypsin D6 vs D2
+#Figure S6
+```{r}
+#Trypsin D6 vs D0
+
+Trypsin_D6vD2_UP_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D6relD2 >0 & D6.D2 < 0.05) #1624
+Trypsin_D6vD2_DOWN_padj_less_0.05 <- Trypsin_proteome %>% filter(AV_log2_D6relD2 < 0 & D6.D2 < 0.05) #2363
+Trypsin_D6vD2_ns <- Trypsin_proteome %>% filter(D6.D2 >= 0.05) #1441
+
+```
+
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+keyvals <- ifelse( 
+  Trypsin_proteome$AV_log2_D6relD2 <0 & 
+    Trypsin_proteome$D6.D2 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Trypsin_proteome$AV_log2_D6relD2 > 0 & Trypsin_proteome$D6.D2 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 2363 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 1624 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 2363 proteins", "Upregulated: 1624 proteins", "Not sig.")
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Trypsin_proteome,
+lab = NA,#labels
+x = 'AV_log2_D6relD2',
+y = 'D6.D2', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Trypsin Diff Day 6 vs Day 2',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 2363 proteins','Upregulated: 1624 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-6, 6),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Trypsin_proteome_D6vsD2.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+
+```
+
+#Chymo
+
+#volcano plots: x-axis (Av log2 FC rel D0) and y-axis (-log10 adj-p for pairwise comparison)
+#Figure S6
+```{r}
+
+#Chymo Log2 FC D2 vs D0, D6 vs D0, D6 vs D2
+
+#log2 FC D2 vs D0
+Chymo_proteome$log2_D2relD0_Rep1 <- log2(Chymo_proteome$FC_D2_rel_D0_Rep1)
+Chymo_proteome$log2_D2relD0_Rep2 <- log2(Chymo_proteome$FC_D2_rel_D0_Rep2)
+Chymo_proteome$log2_D2relD0_Rep3 <- log2(Chymo_proteome$FC_D2_rel_D0_Rep3)
+Chymo_proteome$log2_D2relD0_Rep4 <- log2(Chymo_proteome$FC_D2_rel_D0_Rep4)
+
+#average of log2FC D2 rel D0 
+Chymo_proteome$AV_log2_D2relD0 <- rowMeans(Chymo_proteome[,44:47])
+
+#log2 FC D6 vs D0
+Chymo_proteome$log2_D6relD0_Rep1 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep1)
+Chymo_proteome$log2_D6relD0_Rep2 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep2)
+Chymo_proteome$log2_D6relD0_Rep3 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep3)
+Chymo_proteome$log2_D6relD0_Rep4 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep4)
+
+#average of log2FC D6 rel D0 
+Chymo_proteome$AV_log2_D6relD0 <- rowMeans(Chymo_proteome[,49:52])
+
+#log2 FC D6 vs D2
+Chymo_proteome$log2_D6relD2_Rep1 <- log2(Chymo_proteome$FC_D6_rel_D2_Rep1)
+Chymo_proteome$log2_D6relD2_Rep2 <- log2(Chymo_proteome$FC_D6_rel_D2_Rep2)
+Chymo_proteome$log2_D6relD2_Rep3 <- log2(Chymo_proteome$FC_D6_rel_D2_Rep3)
+Chymo_proteome$log2_D6relD2_Rep4 <- log2(Chymo_proteome$FC_D6_rel_D2_Rep4)
+
+#average of log2FC D6 rel D2 
+Chymo_proteome$AV_log2_D6relD2 <- rowMeans(Chymo_proteome[,54:57])
+```
+
+```{r}
+#columns with -log10 p-value for multiple comparisons testing
+
+Chymo_proteome$neglog10_D2vD0 <- -log10(Chymo_proteome$D2.D0)
+
+Chymo_proteome$neglog10_D6vD0 <- -log10(Chymo_proteome$D6.D0)
+
+Chymo_proteome$neglog10_D6vD2 <- -log10(Chymo_proteome$D6.D2)
+```
+
+#Enhanced volcano Chymo D2 vs D0
+
+```{r}
+#Chymo D2 vs D0
+
+Chymo_D2vD0_UP_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D2relD0 >0 & D2.D0 < 0.05) # Up: 345
+Chymo_D2vD0_DOWN_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D2relD0 < 0 & D2.D0 < 0.05) # Down: 497
+Chymo_D2vD0_ns <- Chymo_proteome %>% filter(D2.D0 >= 0.05) # ns: 1913
+
+```
+#Figure S6
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+
+keyvals <- ifelse( 
+  Chymo_proteome$AV_log2_D2relD0 <0 & 
+    Chymo_proteome$D2.D0 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Chymo_proteome$AV_log2_D2relD0 > 0 & Chymo_proteome$D2.D0 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 497 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 345 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 497 proteins", "Upregulated: 345 proteins", "Not sig.")
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Chymo_proteome,
+lab = NA,#labels
+x = 'AV_log2_D2relD0',
+y = 'D2.D0', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Chymo Diff Day 2 vs Day 0',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 497 proteins','Upregulated: 345 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-4, 4),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Chymo_proteome_D2vsD0.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+```
+
+#Enhanced volcano Chymo D6 vs D0
+
+```{r}
+#Chymo D6 vs D0
+
+Chymo_D6vD0_UP_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D6relD0 >0 & D6.D0 < 0.05) # Up: 535
+Chymo_D6vD0_DOWN_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D6relD0 < 0 & D6.D0 < 0.05) # Down: 792
+Chymo_D6vD0_ns <- Chymo_proteome %>% filter(D6.D0 >= 0.05) # ns: 1428
+
+```
+#Figure S6
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+keyvals <- ifelse( 
+  Chymo_proteome$AV_log2_D6relD0 <0 & 
+    Chymo_proteome$D6.D0 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Chymo_proteome$AV_log2_D6relD0 > 0 & Chymo_proteome$D6.D0 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 792 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 535 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 792 proteins", "Upregulated: 535 proteins", "Not sig.")
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Chymo_proteome,
+lab = NA,#labels
+x = 'AV_log2_D6relD0',
+y = 'D6.D0', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Chymo Diff Day 6 vs Day 0',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 792 proteins','Upregulated: 535 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-4,4),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Chymo_proteome_D6vsD0.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+```
+
+#Enhanced volcano Chymo D6 vs D2
+
+```{r}
+#Chymo D6 vs D0
+
+Chymo_D6vD2_UP_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D6relD2 >0 & D6.D2 < 0.05) # Up 294
+Chymo_D6vD2_DOWN_padj_less_0.05 <- Chymo_proteome %>% filter(AV_log2_D6relD2 < 0 & D6.D2 < 0.05) # Down 605
+Chymo_D6vD2_ns <- Chymo_proteome %>% filter(D6.D2 >= 0.05) # ns 1856
+
+```
+#Figure S6
+```{r}
+#plot on x-axis log2(Day2 vs D0) and on y-axis -l0g10(p-value)
+
+keyvals <- ifelse( 
+  Chymo_proteome$AV_log2_D6relD2 <0 & 
+    Chymo_proteome$D6.D2 < 0.05 , 'blue', #downregulated
+  
+      ifelse( Chymo_proteome$AV_log2_D6relD2 > 0 & Chymo_proteome$D6.D2 < 0.05, 'red', #upregulated
+        'gray'))
+
+keyvals[is.na(keyvals)] <- 'gray'
+  names(keyvals)[keyvals == 'blue'] <- 'Downregulated: 605 proteins'
+  names(keyvals)[keyvals == 'red'] <- 'Upregulated: 294 proteins'
+  names(keyvals)[keyvals == 'gray'] <- 'Not sig.'
+
+levels(keyvals) = c("Downregulated: 605 proteins", "Upregulated: 294 proteins", "Not sig.")
+
+library(EnhancedVolcano)
+p1 <- EnhancedVolcano(Chymo_proteome,
+lab = NA,#labels
+x = 'AV_log2_D6relD2',
+y = 'D6.D2', #adj p-values, note: enhanced volcano automatically converts p-values to -log10
+title = 'Chymo Diff Day 6 vs Day 2',
+subtitle = "adj p-value cutoff 0.05",
+colCustom = keyvals,
+xlab = bquote(~Log[2]~ Abundance),
+ylab = bquote(~-Log[10]~ p-value),
+pCutoff = 0.05,
+FCcutoff = 0,
+pointSize = 1.5,
+labSize = 6.0,
+colAlpha = 1,
+#cutoffLineType = 'twodash',
+#cutoffLineCol = 'black',
+#cutoffLineWidth = 1.5,
+legendPosition = 'right',
+legendLabels=c('Not sig.','Downregulated: 605 proteins','Upregulated: 294 proteins'),
+)
+
+p2 <- p1 + ggplot2::coord_cartesian(xlim=c(-4, 4),ylim=c(0,10)) 
+
+p2 
+
+ggsave("Volcano_Chymo_proteome_D6vsD2.svg", p2, device = "svg", height= 5, width = 9, bg="transparent")
+
+
+```
+
+```{r}
+write.csv(Trypsin_proteome, "Trypsin_proteome_anova_pvalues_FC_log2FC_comparisons.csv", row.names=FALSE)
+write.csv(Chymo_proteome, "Chymo_proteome_anova_pvalues_FC_log2FC_comparisons.csv", row.names=FALSE)
+```
+
+
+
+#Generating heatmaps displaying av z-score protein abundance
+
+```{r}
+#Trypsin proteome data
+
+Trypsin <- read.csv("Trypsin_proteome_ANOVA_pairwise_FC_log2FC_relexpbyadjp_relexpbyFC.csv")
+```
+
+
+```{r}
+#WGCNA results data- Trypsin proteome - min mod size 30
+
+Trypsin_WGCNA <- read.csv("Trypsin_Proteome_minmodsize30_WGCNA_Result.csv")
+
+#merge module info
+
+library(dplyr)
+Trypsin <- inner_join(Trypsin,Trypsin_WGCNA[,c(1:2)], by = "Accession")
+
+#heatmap meta data for bio sample
+
+Trypsin_meta <- read.csv("Trypsin_heatmap_meta_sample_diffDay.csv")
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(Trypsin_meta) <- Trypsin_meta[,1]
+Trypsin_meta <- Trypsin_meta[-c(1)]
+```
+
+
+```{r all protein averages}
+
+#plot norm protein abundance
+
+Trypsin_pheat <- Trypsin[,c(5:16)] #norm protein abundances
+row.names(Trypsin_pheat) <- Trypsin$Accession
+
+Trypsin_pheat <- as.matrix(Trypsin_pheat)
+
+library(pheatmap)
+cal_z_score <- function(x){
+  (x - mean(x)) / sd(x)
+}
+ 
+Trypsin_pheat_zscore <- t(apply(Trypsin_pheat, 1, cal_z_score))
+Trypsin_pheat_zscore <- na.omit(Trypsin_pheat_zscore)
+
+```
+
+
+```{r}
+#meta data for heatmap module color
+
+ColorMod <- Trypsin[,c(1,63)]
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(ColorMod) <- ColorMod[,1]
+ColorMod  <- ColorMod[-c(1)]
+
+
+```
+
+
+#Figure 2A
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+#z score norm abundance
+
+#Specify color for each condition
+#tiff("Heatmap_zscore_Trypsinproteome_normalized_abund_WGCNAmodcolors_Mod_Order.tiff", width = 9, height = 5, units = "in", res = 300)
+
+
+color=list(moduleColor=c("turquoise" = "turquoise", "blue"="blue","brown" = "brown","yellow"= "yellow","green" = "green","red" = "red","black"="black","grey" = "grey"))
+
+
+
+
+b<- pheatmap(Trypsin_pheat_zscore,
+             color = myColor,
+             scale = "none",
+             #breaks = myBreaks,
+             cellwidth = 15,
+             #cellheight = 10,
+             fontsize_row = 7,
+             main = "Z-score normalized protein abundance",
+             #cutree_rows = 3,
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = F,
+             annotation_colors = color,
+             annotation_col= Trypsin_meta,
+             annotation_row = ColorMod ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+b
+
+ggsave("Heatmap_zscore_Trypsinproteome_WGCNA.svg",b, device = "svg", height= 5, width = 9, bg="transparent")
+
+
+
+```
+
+#heatmap markers of interest WGCNA and annotation 
+
+```{r}
+#load markers of interest and annotation 
+
+MOI <- read.csv("Heatmap_markers_proteomics.csv")
+```
+
+```{r}
+#meta data for heatmap module color
+
+ColorMod <- Trypsin[,c(1,63)]
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(ColorMod) <- ColorMod[,1]
+ColorMod  <- ColorMod[-c(1)]
+```
+
+
+```{r}
+#Add annotation to ColorMod meta df, want rownames to be Gene
+
+ColorMod$Accession <- row.names(ColorMod)
+ColorMod <- inner_join(ColorMod, MOI[,c(1:4)], by = "Accession")
+row.names(ColorMod) <- ColorMod$Gene
+
+ColorMod <- ColorMod[,c(1,5)]
+colnames(ColorMod)[1] <- "moduleColor"
+```
+
+#differentiation markers of interest
+
+```{r}
+Markers <- inner_join(MOI[,c(2:4)],Trypsin, by = "Accession")
+```
+
+
+```{r all protein averages}
+
+#plot norm protein abundance
+
+Markers_pheat <- Markers[,c(7:18)] #norm protein abundances
+row.names(Markers_pheat) <- Markers$Gene
+
+Markers_pheat <- as.matrix(Markers_pheat)
+
+library(pheatmap)
+cal_z_score <- function(x){
+  (x - mean(x)) / sd(x)
+}
+ 
+Markers_pheat_zscore <- t(apply(Markers_pheat, 1, cal_z_score))
+Markers_pheat_zscore <- na.omit(Markers_pheat_zscore)
+
+```
+
+#Figure 2C
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+#z score norm abundance
+
+#Specify color for each condition
+
+
+color=list(moduleColor=c("turquoise" = "turquoise", "blue"="blue","brown" = "brown"))
+
+
+b<- pheatmap(Markers_pheat_zscore,
+             color = myColor,
+             scale = "none",
+             #breaks = myBreaks,
+             cellwidth = 15,
+             #cellheight = 10,
+             fontsize_row = 7,
+             main = "Z-score normalized protein abundance",
+             #cutree_rows = 3,
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = T,
+             annotation_colors = color,
+             annotation_col= Trypsin_meta,
+             annotation_row = ColorMod ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+
+ggsave("new_Heatmap_zscore_Markersproteome_normalized_abund_WGCNAmodcolors.svg",b, device = "svg", height= 5, width = 7.5, bg="transparent")
+
+
+b
+
+
+```
+
+
+#values of average z-scores of protein abundance for the different modules at Days 0, 2, and 6; data used to generate Figure 2B (made in PRISM)
+
+```{r}
+#make df with z score trypsin norm abundances (trypsin_pheat_zscore matrix) and module colors
+
+Trypsin_norm <- as.data.frame(Trypsin_pheat_zscore)
+Trypsin_norm$Accession <- row.names(Trypsin_norm)
+Trypsin_norm <- inner_join(Trypsin[,c(1,63)], Trypsin_norm, by = "Accession")
+
+#Av 
+
+Trypsin_norm$AV_D0 <- rowMeans(Trypsin_norm[,3:6])
+
+Trypsin_norm$AV_D2 <- rowMeans(Trypsin_norm[,7:10])
+
+Trypsin_norm$AV_D6 <- rowMeans(Trypsin_norm[,11:14])
+```
+
+
+```{r}
+#average z-scores for each module
+
+Trypsin_blue <- Trypsin_norm %>% filter(moduleColor == "blue") 
+
+blue_D0 <- mean(Trypsin_blue [,15])
+blue_D0
+
+blue_D2 <- mean(Trypsin_blue [,16])
+blue_D2
+
+blue_D6 <- mean(Trypsin_blue [,17])
+blue_D6
+
+Trypsin_turquoise <- Trypsin_norm %>% filter(moduleColor == "turquoise") 
+
+turquoise_D0 <- mean(Trypsin_turquoise [,15])
+turquoise_D0
+
+turquoise_D2 <- mean(Trypsin_turquoise[,16])
+turquoise_D2
+
+turquoise_D6 <- mean(Trypsin_turquoise [,17])
+turquoise_D6
+
+Trypsin_brown <- Trypsin_norm %>% filter(moduleColor == "brown") 
+
+brown_D0 <- mean(Trypsin_brown [,15])
+brown_D0
+
+brown_D2 <- mean(Trypsin_brown[,16])
+brown_D2
+
+brown_D6 <- mean(Trypsin_brown [,17])
+brown_D6
+
+Trypsin_yellow <- Trypsin_norm %>% filter(moduleColor == "yellow") 
+
+yellow_D0 <- mean(Trypsin_yellow [,15])
+yellow_D0
+
+yellow_D2 <- mean(Trypsin_yellow[,16])
+yellow_D2
+
+yellow_D6 <- mean(Trypsin_yellow [,17])
+yellow_D6
+
+Trypsin_green <- Trypsin_norm %>% filter(moduleColor == "green") 
+
+green_D0 <- mean(Trypsin_green [,15])
+green_D0
+
+green_D2 <- mean(Trypsin_green[,16])
+green_D2
+
+green_D6 <- mean(Trypsin_green [,17])
+green_D6
+
+Trypsin_red <- Trypsin_norm %>% filter(moduleColor == "red") 
+
+red_D0 <- mean(Trypsin_red [,15])
+red_D0
+
+red_D2 <- mean(Trypsin_red[,16])
+red_D2
+
+red_D6 <- mean(Trypsin_red [,17])
+red_D6
+
+Trypsin_black <- Trypsin_norm %>% filter(moduleColor == "black") 
+
+black_D0 <- mean(Trypsin_black [,15])
+black_D0
+
+black_D2 <- mean(Trypsin_black[,16])
+black_D2
+
+black_D6 <- mean(Trypsin_black [,17])
+black_D6
+
+
+Trypsin_grey <- Trypsin_norm %>% filter(moduleColor == "grey") 
+
+grey_D0 <- mean(Trypsin_grey [,15])
+grey_D0
+
+grey_D2 <- mean(Trypsin_grey[,16])
+grey_D2
+
+grey_D6 <- mean(Trypsin_grey [,17])
+grey_D6
+
+```
+
+
+#Plotting KMTs/KDMs quantified in trypsin data set; Figure 3
+
+
+```{r}
+
+#import data of reported KMTs/KDMs 
+
+KMTs <- read.csv("KMTs(65)_Uniprot_Ensembl_Entrez_HGNC.csv")
+
+KDMs <- read.csv("KDMs(26)_Uniprot_Ensembl_Entrez_HGNC.csv")
+
+#Remove white spaces to mitigate issues with inner joining!
+KMTs <- as.data.frame(apply(KMTs,2,function(x)gsub('\\s+', '',x)))
+KDMs <- as.data.frame(apply(KDMs,2,function(x)gsub('\\s+', '',x)))
+
+KMTs$Enzyme <- c("KMT")
+KDMs$Enzyme <- c("KDM")
+
+#combine KMT and KDM dfs
+
+KMTs_and_KDMs <- rbind(KMTs,KDMs)
+```
+
+#log2FC rel to D0 data used to make Figure 3C (generated in PRISM)
+```{r}
+#Subset KMTs/KDMs in Trypsin data set
+
+Trypsin_KMTs_KDMs <- inner_join(KMTs_and_KDMs, Trypsin, by = "Accession") #38 total (22 KMTs and 16 KDMs)
+#write.csv(Trypsin_KMTs_KDMs,"Trypsin_KMTs_KDMs_log2FCrelD0.csv",row.names=FALSE)
+```
+
+```{r}
+#heatmap meta data for KMTs/KDMs
+
+#gene name and enzyme
+KMT_KDM_Color_Mod <- Trypsin_KMTs_KDMs[c(2,6)]
+
+#Format Meta Data, make row.names the sample and column the condition
+
+rownames(KMT_KDM_Color_Mod) <- KMT_KDM_Color_Mod[,1]
+KMT_KDM_Color_Mod  <- KMT_KDM_Color_Mod[-c(1)]
+
+```
+
+
+```{r all protein averages}
+
+#plot norm protein abundance KMTS/KDMs
+
+KMT_KDM_pheat <- Trypsin_KMTs_KDMs[,c(10:21)] #norm protein abundances
+row.names(KMT_KDM_pheat) <- Trypsin_KMTs_KDMs$Gene
+
+KMT_KDM_pheat <- as.matrix(KMT_KDM_pheat)
+```
+
+
+```{r all protein averages}
+library(pheatmap)
+cal_z_score <- function(x){
+  (x - mean(x)) / sd(x)
+}
+ 
+KMT_KDM_pheat_zscore <- t(apply(KMT_KDM_pheat, 1, cal_z_score))
+KMT_KDM_pheat_pheat_zscore <- na.omit(KMT_KDM_pheat_zscore)
+
+```
+
+#Determine hierarchical clustering of KMTs/KDMs based on abundance... using cutree_rows = 4 
+#with this information, will create a new meta file with annotation based on clustering
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+
+#z score norm abundance
+
+#Specify color for each condition
+
+color=list(Enzyme=c("KMT"= "grey", "KDM"="black"))
+
+b<- pheatmap(KMT_KDM_pheat_zscore,
+             color = myColor,
+             scale = "none",
+             #breaks = myBreaks,
+             cellwidth = 15,
+             #cellheight = 10,
+             fontsize_row = 7,
+             main = "Z-score normalized KMT/KDM protein abundance (n=38)",
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = T,
+             cutree_rows = 4 ,
+            annotation_colors = color,
+             annotation_col= Trypsin_meta,
+             annotation_row = KMT_KDM_Color_Mod ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+b
+
+
+```
+
+
+# Clusters of KMT/KDM expression based on hierarchical clustering.. cutting by 4 (see above)
+```{r}
+
+#file with z scores for each group based on hierarchical clustering.
+
+Group1 <- c("KMT2B", "SETD7","SETD1A","SMYD3","ASH2L","PHF2","KMT5C","KDM5B","KDM4B")
+
+Group2 <- c("PRDM10","KDM4C","SETMAR","EHMT2","EHMT1","SETD2","KMT2D","KDM3B","SETDB1","KDM5D","KDM5C","KDM4A","KDM6B","NSD3","KDM1A")
+
+Group3 <- c("KMT2A","JARID2","SETD3","KDM2A","PRDM2","KDM1B")
+
+Group4 <- c("KDM2B","SMYD5","EEF1AKNMT","PHF8","MINA","DOT1L","NSD1","NSD2")
+
+```
+
+#add cluster info to meta file for heatmap
+
+```{r}
+
+#make df with KMT/KDM z-scores
+
+Zscore_df <- as.data.frame(KMT_KDM_pheat_zscore)
+Zscore_df$Gene <- row.names(Zscore_df)
+```
+
+```{r}
+#Add column with cluster
+Group1_zscore <- Zscore_df[Zscore_df$Gene %in% Group1,]
+Group1_zscore$Cluster <- c("Cluster1")
+
+Group2_zscore <- Zscore_df[Zscore_df$Gene %in% Group2,]
+Group2_zscore$Cluster <- c("Cluster2")
+
+Group3_zscore <- Zscore_df[Zscore_df$Gene %in% Group3,]
+Group3_zscore$Cluster <- c("Cluster3")
+
+Group4_zscore <- Zscore_df[Zscore_df$Gene %in% Group4,]
+Group4_zscore$Cluster <- c("Cluster4")
+
+
+```
+
+#Data used in Figure 3B (generated in PRISM)
+```{r}
+Clusters_zscores <- rbind(Group1_zscore, Group2_zscore, Group3_zscore, Group4_zscore)
+
+#write.csv(Clusters_zscores,"KMT_KDM_clusters_zscores.csv", row.names=FALSE)
+
+```
+
+```{r}
+#create new meta file with enzyme and cluster info
+
+KMT_KDM_Color_Mod_2 <- KMT_KDM_Color_Mod
+KMT_KDM_Color_Mod_2$Gene <- row.names(KMT_KDM_Color_Mod_2)
+KMT_KDM_Color_Mod_2 <- inner_join(KMT_KDM_Color_Mod_2, Clusters_zscores[,c("Gene","Cluster")])
+
+row.names(KMT_KDM_Color_Mod_2) <- c(KMT_KDM_Color_Mod_2$Gene)
+
+#remove gene column
+
+KMT_KDM_Color_Mod_2 <- KMT_KDM_Color_Mod_2[,c(1,3)]
+
+```
+
+#Figure 3A
+
+```{r}
+library(ggplot2)
+paletteLength <- 1000
+
+myColor <- colorRampPalette(c("navy", "white", "darkred"))(paletteLength)
+
+
+#z score norm abundance
+
+#Specify color for each condition
+
+color=list(Enzyme=c("KMT"= "grey", "KDM"="black"))
+
+b<- pheatmap(KMT_KDM_pheat_zscore,
+             color = myColor,
+             scale = "none",
+             cellwidth = 15,
+             fontsize_row = 7,
+             main = "Z-score normalized KMT/KDM protein abundance (n=38)",
+             border_color = NA,
+             cluster_cols = F,
+             show_rownames = T,
+            annotation_colors = color,
+             annotation_col= Trypsin_meta,
+             annotation_row = KMT_KDM_Color_Mod ,
+            row_show_dend = FALSE,
+             labels_col= c("D0_Rep1", "D0_Rep2","D0_Rep3","D0_Rep4","D2_Rep1", "D2_Rep2","D2_Rep3","D2_Rep4","D6_Rep1", "D6_Rep2","D6_Rep3","D6_Rep4"))
+
+b
+
+ggsave("Heatmap_zscore_Trypsin_KMTs_KDMs7_4clusters.svg",b, device = "svg", height= 5, width = 9, bg="transparent")
+
+```
+
+
+
+
+
+
+
+
+
+
+

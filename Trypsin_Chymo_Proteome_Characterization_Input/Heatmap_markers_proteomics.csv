@@ -1,0 +1,16 @@
+moduleColor,Gene ,Accession,Annotation
+Turquoise,CDK1,P06493,Cell cycle
+Turquoise,MKI67 ,P46013,Cell cycle
+Turquoise,NCAPD2,Q15021,Cell cycle
+Brown,NEUROD1 ,Q13562,Neurogenesis
+Brown,CBFA2T2,O43439,Pluripotency
+Blue,DCX,O43602,Neurogenesis
+Blue,NCAM1,P13591,Neurogenesis
+Blue,TUBB3,Q13509,Maturation
+Blue,MAP2,P11137,Maturation
+Blue,SNCA,P37840,Dopaminergic
+Blue,GPRIN3,Q6ZVF9,Dopaminergic
+Blue,EBF1,Q9UH73,Dopaminergic
+Blue,SYN1,P17600,Synaptic
+Blue,PSD95,P78352,Synaptic
+Blue,CBLN1,P23435,Synaptic

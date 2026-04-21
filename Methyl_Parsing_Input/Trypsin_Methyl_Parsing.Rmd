@@ -1,0 +1,562 @@
+---
+title: "Trypsin_Methyl_Parsing"
+output: html_document
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(stringr)
+library(dplyr)
+library(stringi)
+```
+
+```{r}
+PeptideSummary<- read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_Trypsin_modsites_Norm_Counts_Protein_Descriptions.csv")
+```
+
+#formatting -> removing unnecessary columns
+```{r}
+PeptideSummary <- PeptideSummary[,-c(1,17:28)]
+```
+
+
+# isolating the PTM sites in the peptide summary 
+
+```{r}
+#filters for only peptides with a modification 
+peptidea<- filter(PeptideSummary, Modifications.in.Master.Proteins !="")
+
+#split into greatest total number of modifications in master proteins, in this case 6 
+modsa<- as.data.frame(str_split_fixed(peptidea$Modifications.in.Master.Proteins, ";", 6))
+
+#split up all columns for further filtering
+
+for (i in modsa[,1:6]) {
+  
+  a<- as.data.frame(str_split_fixed(i, " ",4)) #split up into 4 pieces (eg Accession, Modification, Location, and an extra in case of weird formatting)
+  
+  modsa<- cbind(modsa, a)
+  
+}
+
+#merge back with peptide files
+
+peptide_mergea<- cbind(peptidea, modsa)
+```
+
+```{r}
+#subsetting out the rows with sites that have a second site or more from the same protein (second position) (the 3rd V2 Second split off position); part of this entails using only the first protein accession (so peptides are not matched to multiple protein accession IDs)
+tomatch<- c("1x", "2x", "3x","4x", "K")
+
+#choose the column with the second V2 
+subseta<- peptide_mergea [grep(paste(tomatch, collapse = "|"), peptide_mergea[,c(47)]),]
+```
+
+```{r}
+#shortening subset df to get rid of split up methyl stuff
+subseta<- as.data.frame(subseta[,-c(46:51)]) #first 6 columns (V1 through V6) (because the data was split into 6 for the max of 6 modifications per peptide)
+
+#subset out duplicates 
+
+#dividing out rows that have methyl groups in the 2nd position in order to separate them out further (third and fourth positions)
+subset1xa<- subseta[grepl("1x", subseta$V2.1),]
+subset2xa<- subseta[grepl("2x", subseta$V2.1),]
+subset3xa<- subseta[grepl("3x", subseta$V2.1),]
+
+
+```
+
+#Second position and on formatting
+```{r 1x sites in the second position and on}
+#Start with 1x
+
+#Now to format 
+#format subset position 2 for 1x
+subset1xa$V1.1<- paste(subset1xa$V1)
+```
+
+
+```{r 1x sites in the second position and on}
+#Get rid of position 1
+subset1xa<- subset1xa[,-c(46:49)] #first V1-V4 columns
+
+# now 2nd position is in the first and final position.
+```
+
+#for JH, subset1xa (17 obs), subset1xa_1xa (2 obs), and 1Xa_2/3xa (nothing)
+#nothing past columns V1.1 to V3.1
+
+```{r 1x sites in the second position and on}
+#NEXT
+
+#looking at the third position when the second position is a monomethyl group
+subset1xa_subset1xa<-subset1xa[grepl("1x", subset1xa$V2.2),] 
+subset1xa_subset2xa<-subset1xa[grepl("2x", subset1xa$V2.2),] 
+subset1xa_subset3xa<-subset1xa[grepl("3x", subset1xa$V2.2),] 
+```
+
+
+```{r 1x sites in the second position and on}
+#NEXT. 3rd position
+#subsetting out the 1x in the 3rd position
+subset1xa_subset1xa$V1.2<-subset1xa_subset1xa$V1.1
+
+subset1xa_subset1xa<- subset1xa_subset1xa[,-c(46:49)] #V1.1, V2.1, V3.1, V4.1
+
+#NEXT. 4th position
+subset1xa_subset1xa_subset1xa<-subset1xa_subset1xa[grepl("1x", subset1xa_subset1xa$V2.3),]
+subset1xa_subset1xa_subset1xa$V1.3<-subset1xa_subset1xa_subset1xa$V1.2
+subset1xa_subset1xa_subset1xa<- subset1xa_subset1xa_subset1xa[,-c(46:49)] #V1.1, V2.1, V3.1, V4.1
+
+#NEXT. 5th position
+subset1xa_subset1xa_subset1xa_subset1xa<-subset1xa_subset1xa_subset1xa[grepl("1x", subset1xa_subset1xa_subset1xa$V2.4),]
+subset1xa_subset1xa_subset1xa_subset1xa$V1.4<-subset1xa_subset1xa_subset1xa_subset1xa$V1.3
+subset1xa_subset1xa_subset1xa_subset1xa<- subset1xa_subset1xa_subset1xa_subset1xa[,-c(46:49)] #V1.1, V2.1, V3.1, V4.1
+
+#nothing for 6th position
+```
+
+
+```{r}
+subset1xa_subset2xa$V4.2<-subset1xa_subset2xa$V1.2
+```
+
+```{r}
+ #1x sites in the second position and on
+subset1xa<- subset1xa[,c(1:48)] #V1.1 through V3.1
+subset1xa_subset1xa<- subset1xa_subset1xa[,c(1:48)]
+subset1xa_subset1xa_subset1xa<- subset1xa_subset1xa_subset1xa[,c(1:48)]
+subset1xa_subset1xa_subset1xa_subset1xa<- subset1xa_subset1xa_subset1xa_subset1xa[,c(1:48)]
+
+
+
+colnames(subset1xa)[c(46:48)]<- c("V1","V2","V3") #for columns V1 through V3
+colnames(subset1xa_subset1xa)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset1xa_subset1xa_subset1xa)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset1xa_subset1xa_subset1xa_subset1xa)[c(46:48)]<- c("V1","V2","V3")
+
+
+
+subset1xa_new<- rbind(subset1xa,
+                      subset1xa_subset1xa,
+                      subset1xa_subset1xa_subset1xa,
+                      subset1xa_subset1xa_subset1xa_subset1xa)
+```
+
+
+```{r 2x sites from the second position and on}
+#get rid of first position.
+subset2xa$V1.1<- subset2xa$V1
+
+```
+
+```{r 2x sites from the second position and on}
+subset2xa<- subset2xa[,-c(46:49)] #[,-c(V1-V4)]
+
+#Now 2nd position is in the first position.
+#DONE WITH SECOND POSITION
+```
+
+
+```{r 2x sites from the second position and on}
+#copy U1 and methyl state to the third position
+
+subset2xa$V4.1<- subset2xa$V1.1
+subset2xa$V1.2<- subset2xa$V2.1
+
+subset2xa_a<- subset2xa[,-c(46:48)] #V1.1 through V3.1
+```
+
+
+```{r 2x sites from the second position and on}
+#4th position
+subset2xa_1x<-subset2xa_a[grepl("1x", subset2xa_a$V2.2),]
+```
+
+
+```{r 2x sites from the second position and on}
+#Combine
+
+subset2xa_1x<- subset2xa_1x[,-c(47)] #[,-c(V1.2)]
+
+
+```
+
+
+```{r 2x sites from the second position and on}
+subset2xa<- subset2xa[,c(1:48)] #up through V1.1, V2.1, V3.1
+subset2xa_a<- subset2xa_a[,c(1:48)]
+subset2xa_1x<-subset2xa_1x[,c(1:48)]
+
+colnames(subset2xa)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset2xa_a)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset2xa_1x)[c(46:48)]<- c("V1","V2","V3")
+
+subset2xa_new<- rbind(subset2xa, 
+                      subset2xa_a,
+                      subset2xa_1x )
+
+```
+
+
+```{r 3x sites from the 2nd position and on}
+#If there is anything in subset3xa, continue the same pattern of subsetting. 
+#Start with 1x
+
+#Now to format 
+#format subset position 2 for 1x
+subset3xa$V1.1<- paste(subset3xa$V1)
+
+
+subset3xa<- subset3xa[,-c(35:38)]
+```
+
+
+```{r 3x sites from the 2nd position and on}
+# now 3rd position
+subset3xa$V4.1<- paste(subset3xa$V1.1)
+subset3xa$V1.2<- paste(subset3xa$V2.1)
+subset3xa_a<- subset3xa[,-c(35:38)]
+```
+
+
+```{r 3x sites from the 2nd position and on}
+#4th position
+subset3xa_a_a<-subset3xa_a[grepl("K", subset3xa_a$V2.3),]
+subset3xa_a_a$V4.2<- paste(subset3xa_a_a$V4.1)
+subset3xa_a_a$V1.3<- paste(subset3xa_a_a$V1.2)
+subset3xa_a_a<- subset3xa_a_a[,-c(35:38)] 
+```
+
+
+```{r 3x sites from the 2nd position and on}
+#NEXT. 3rd position.
+
+subset3xa<- subset3xa[,c(1:37)]
+subset3xa_a<- subset3xa_a[,c(1:37)]
+subset3xa_a_a<-subset3xa_a_a[,c(1:37)]
+
+colnames(subset3xa)[c(35:37)]<- c("V1","V2","V3")
+colnames(subset3xa_a)[c(35:37)]<- c("V1","V2","V3")
+colnames(subset3xa_a_a)[c(35:37)]<- c("V1","V2","V3")
+
+subset3xa_new<- rbind(subset3xa, 
+                      subset3xa_a)
+
+```
+
+
+#Formatting special first position cases
+```{r  2x in the first position }
+#Subset 2x
+subset_2times<- subseta[grepl("2x", subseta$V2),]
+
+subset_2times$V4<- subset_2times$V1
+```
+
+
+```{r  2x in the first position }
+subset_2times$V1.1<- subset_2times$V2
+```
+
+
+```{r  2x in the first position }
+subset_2times<- subset_2times[,-c(46:48)] #V1 through V3
+
+subset_2times<-subset_2times[grepl("K", subset_2times$V2.1),]
+
+#Now the 2nd position is in the first position. 
+#Second position DONE.
+
+#Moving on to look at the 3rd position
+#1x
+subset_2times_1x<-subset_2times[grepl("1x", subset_2times$V2.2),]
+subset_2times_2x<-subset_2times[grepl("2x", subset_2times$V2.2),]
+subset_2times_3x<-subset_2times[grepl("3x", subset_2times$V2.2),]
+```
+
+
+```{r  2x in the first position }
+#for 1x, just get rid of column V1.1.
+subset_2times_1x$V1.2<- subset_2times_1x$V4
+```
+
+
+```{r  2x in the first position }
+subset_2times_1x<- subset_2times_1x[,-c(46:50)] #V4, V1.1, V2.1, V3.1, V4.1
+```
+
+
+```{r  2x in the first position }
+#Fifth position
+subset_2times_1x_1x<-subset_2times_1x[grepl("1x", subset_2times_1x$V2.3),]
+subset_2times_1x_1x$V1.3<- subset_2times_1x_1x$V1.2
+```
+
+
+```{r  2x in the first position }
+subset_2times_1x_1x<- subset_2times_1x_1x[,-c(46:49)] #V1.2, V2.2, V3.2, V4.2
+```
+
+```{r  2x in the first position }
+#3x
+
+
+#Combined subset2_times, _1x, _1x_1x,
+subset_2times<- subset_2times[,c(1:48)] #includes V4, V1.1, V2.2
+subset_2times_1x<- subset_2times_1x[,c(1:48)] #includes V1.2, V2.2, V3.2
+subset_2times_1x_1x<- subset_2times_1x_1x[,c(1:48)] #V1.3, V2.3, V3.3
+
+colnames(subset_2times)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset_2times_1x)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset_2times_1x_1x)[c(46:48)]<- c("V1","V2","V3")
+
+
+subset_2times_new<- rbind(subset_2times,
+                          subset_2times_1x,
+                          subset_2times_1x_1x)
+
+
+```
+
+
+```{r 3x in the first position}
+#3x in the 1st position. 
+subset_3times<- subseta[grepl("3x", subseta$V2),]
+subset_3times$V4<- subset_3times$V1
+subset_3times$V1.1<- subset_3times$V2
+```
+
+
+```{r 3x in the first position}
+subset_3times<- subset_3times[,-c(46:48)] #V1, V2, V3
+```
+
+
+```{r 3x in the first position}
+
+subset_3times<-subset_3times[grepl("K", subset_3times$V2.1),]
+
+subset_3times_a<- subset_3times[grepl("K", subset_3times$V2.2),]
+subset_3times_a$V4.1<- subset_3times_a$V4
+subset_3times_a$V1.2<- subset_3times_a$V1.1
+```
+
+
+```{r 3x in the first position}
+subset_3times_a<- subset_3times_a[,-c(46:49)] #V4, V1.1, V2.1, V3.1
+```
+
+```{r 3x in the first position}
+#Putting it all together
+subset_3times<- subset_3times[,c(1:48)] #includes V4, V1.1, V2.1
+```
+
+
+```{r 3x in the first position}
+subset_3times_a<- subset_3times_a[,c(1:48)] #includes V4, V1.2, V2.2
+
+```
+
+```{r 3x in the first position}
+colnames(subset_3times)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset_3times_a)[c(46:48)]<- c("V1","V2","V3")
+
+
+
+subset_3times_new<- rbind(subset_3times,
+                          subset_3times_a)
+
+```
+
+#run table(mods[,9]) to see if there is a 4x methyl in 
+```{r 4x in the first position}
+#4x in the 1st position. 
+subset_4times<- subseta[grepl("4x", subseta$V2),]
+subset_4times$V4<- subset_4times$V1
+subset_4times$V1.1<- subset_4times$V2
+```
+
+
+```{r 4x in the first position}
+subset_4times<- subset_4times[,-c(46:48)] #V1, V2, V3
+```
+
+
+```{r 4x in the first position}
+#Another one
+subset_4times_a<- subset_4times[grepl("K", subset_4times$V2.2),]
+subset_4times_a$V4.1<- subset_4times_a$V4
+subset_4times_a$V1.2<- subset_4times_a$V1.1
+```
+
+
+```{r 4x in the first position}
+subset_4times_a<- subset_4times_a[,-c(46:49)] #V4, V1.1, V2.1, V3.1
+```
+
+
+```{r 4x in the first position}
+#4x_1x_1x
+
+subset_4times_a_1x<-subset_4times_a[grepl("1x", subset_4times_a$V2.3),]
+subset_4times_a_1x$V1.3<- subset_4times_a_1x$V4.1
+```
+
+```{r 4x in the first position}
+subset_4times_a_1x<- subset_4times_a_1x[,-c(46:50)] #V4.1, V1.2, V2.2, V3.2, V4.3
+```
+
+
+
+```{r 4x in the first position}
+#Putting it all together
+subset_4times<- subset_4times[,c(1:48)] #V4, V1.1, V2.1
+subset_4times_a<- subset_4times_a[,c(1:48)] #V4.1, V1.2, V2.2
+subset_4times_a_1x<- subset_4times_a_1x[,c(1:48)] #V1.3, V2.3, V3.3
+
+colnames(subset_4times)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset_4times_a)[c(46:48)]<- c("V1","V2","V3")
+colnames(subset_4times_a_1x)[c(46:48)]<- c("V1","V2","V3")
+
+subset_4times_new<- rbind(subset_4times,
+                          subset_4times_a,
+                          subset_4times_a_1x)
+
+```
+
+
+```{r combining everything}
+#Combine everything in the 2nd, 3rd, and 4th positions with peptide merge.
+#Continue to formatting
+
+further_positions<- rbind(subset_2times_new,
+                          subset_3times_new,
+                          subset_4times_new,
+                          subset1xa_new,
+                          subset2xa_new)
+```
+
+
+```{r combining everything}
+#delete the first V1-VX
+peptide_mergea<- peptide_mergea[,-c(46:51)] 
+```
+
+```{r combining everything}
+peptide_mergea<- peptide_mergea[,c(1:48)] #V1, V2, V3
+
+peptide_mergea<- rbind(peptide_mergea, further_positions)
+
+```
+
+#Finishing up formatting
+```{r Finishing up formatting }
+#getting rid of the 1x, 2x, and 3x
+peptide_mergea$V2<- str_replace(peptide_mergea$V2, ".*x", "")
+
+peptide_merge_new<- peptide_mergea
+
+#Splitting up V3 into Position and confidence score
+
+peptide_merge_new[c("Position", "Confidence")]<- str_split_fixed(peptide_merge_new$V3, "\\(",2)
+
+#Cleaning up the special characters
+peptide_merge_new$Position<- str_replace(peptide_merge_new$Position, "\\[", "")
+peptide_merge_new$Confidence<- str_replace(peptide_merge_new$Confidence, "\\)\\]", "")
+peptide_merge_new$Confidence<- str_replace(peptide_merge_new$Confidence, "\\)", "")
+
+#Making confidence score a numeric vector
+peptide_merge_new$Confidence<- as.numeric(as.character(peptide_merge_new$Confidence))
+
+#splitting up the Ks and Rs from the amino acid number
+peptide_merge_new$Target.Amino.Acid<- substring(peptide_merge_new$Position,1, 1)
+
+peptide_merge_new$Position<- str_sub(peptide_merge_new$Position, 2, -1)
+```
+
+
+```{r Finishing up formatting }
+#Getting rid of the intermediate column (V3)
+peptide_merge_new<- peptide_merge_new[,-c(48)] #V3
+```
+
+#Creating the Formats (1-4)
+  #paste uniprot- KXXX-mY
+  #filter by unique values
+```{r Splitting up into the three methyl df}
+Methyl <- peptide_merge_new[grep("\\QMethyl\\E", peptide_merge_new$V2),]
+  
+Dimethyl<- peptide_merge_new[grep("\\QDimethyl\\E", peptide_merge_new$V2),]
+
+Trimethyl<- peptide_merge_new[grep("\\QTrimethyl\\E", peptide_merge_new$V2),]
+
+#First Methyl
+Methyl$Methyl_state<- "m1"
+
+#Next Dimethyl
+Dimethyl$Methyl_state<- "m2"
+
+
+#Finally Trimethyl
+Trimethyl$Methyl_state<- "m3"
+
+#Making df to use.
+
+methylation<- rbind(Methyl, Dimethyl, Trimethyl)
+
+methylation<- methylation%>%
+  filter(Target.Amino.Acid == "K")
+
+methylation<- methylation %>%
+  distinct(.keep_all = TRUE)
+```
+
+```{r Splitting up into the three methyl df}
+#rename V1
+colnames(methylation)[c(46)]<- "U1" #V1
+
+#look into NAs to determine ambiguity
+
+methylation$Format2<- paste0(methylation$U1, "-",methylation$Target.Amino.Acid, methylation$Position)
+methylation$Format3<- paste0(methylation$Format2, "-", methylation$Methyl_state)
+
+```
+
+
+```{r}
+methylation<- methylation%>%
+  filter(!grepl ("CONTAMINANT", Master.Protein.Descriptions))
+```
+
+```{r}
+#filter out trypsin (P00761)
+
+methylation<- methylation%>%
+  filter(U1 != "P00761") #trypsin
+
+```
+
+
+```{r}
+methylation_new<- methylation%>%
+  filter(Confidence >= 90)
+```
+
+
+#write.csv
+```{r}
+write.csv(methylation_new, "Trypsin_methylsites_v2_AMMENDED.csv", row.names=FALSE) #Kme events to analyze!
+
+write.csv(methylation, "Trypsin_methylsites_withambig_v2_AMMENDED.csv", row.names=FALSE) #file with ambiguous sites
+```
+
+
+

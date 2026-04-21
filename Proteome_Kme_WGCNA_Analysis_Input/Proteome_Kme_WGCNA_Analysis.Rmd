@@ -1,0 +1,733 @@
+---
+title: "Proteome_Kme_WGCNA_analysis"
+output: html_document
+---
+#Important note! GO term results can vary slightly based on R version and database updates in annotation 
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(GO.db)
+library(WGCNA)
+```
+
+```{r}
+options(stringsAsFactors=FALSE)
+```
+
+```{r}
+#Trypsin proteome - quantified proteins
+
+Trypsin_protein <- read.csv("Trypsin_protein_pairwise_rel_Expression.csv")
+Trypsin_protein_datTraits <- read.csv("Trypsin_protein_datTraits.csv")
+
+```
+
+```{r}
+Trypsin_protein_clean <- Trypsin_protein[,c(1,4:15)] #'Accession' and Norm replicate counts
+```
+
+# Trypsin protein
+```{r}
+
+# Read in the proteomic data set		
+rownames(Trypsin_protein_clean)<- Trypsin_protein_clean[,c(1)]
+Trypsin_protein_clean<- Trypsin_protein_clean[,-c(1)]
+
+# Take a quick look at what is in the data set:
+colnames(Trypsin_protein_clean)<- Trypsin_protein_datTraits$Sample
+
+dim(Trypsin_protein_clean) 
+names(Trypsin_protein_clean)
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 3	Load traits data
+#
+#=====================================================================================
+datTraits <- Trypsin_protein_datTraits
+rownames(datTraits)=datTraits[,1];datTraits=datTraits[,-1]
+dim(datTraits);names(datTraits)
+
+```
+
+```{r}
+#Note: log2 transformation of the data does not change the scale free topology model fit
+#=====================================================================================
+#
+#  Code chunk 4 SoftThreshold chosen
+#
+#=====================================================================================
+clean<- as.data.frame(t(Trypsin_protein_clean)) #transpose so rows are samples and columns are protein accessions
+# Choose a set of soft-thresholding powers
+powers = c(c(1:10), seq(from = 10, to=30, by=2)) #seq is what is shown on graph (10 to 30 in increments of 2)
+# Call the network topology analysis function
+sft = pickSoftThreshold(clean, powerVector = powers, verbose = 5, networkType = "signed")
+# Plot the results:
+svg("Trypsin_Proteome_ScaleInd_MeanConn.svg",10,5)
+# sizeGrWindow(9, 5)
+par(mfrow = c(1,2));
+cex1 = 0.9;
+# Scale-free topology fit index as a function of the soft-thresholding power
+plot(sft$fitIndices[,1], -sign(sft$fitIndices[,3])*sft$fitIndices[,2],
+     xlab="Soft Threshold (power)",ylab="Scale Free Topology Model Fit R^2",type="n",
+     main = paste("Scale independence"));
+text(sft$fitIndices[,1], -sign(sft$fitIndices[,3])*sft$fitIndices[,2],
+     labels=powers,cex=cex1,col="red");
+# this line corresponds to using an R^2 cut-off of h
+abline(h=0.85,col="red")
+# Mean connectivity as a function of the soft-thresholding power
+plot(sft$fitIndices[,1], sft$fitIndices[,5],
+     xlab="Soft Threshold (power)",ylab="Mean Connectivity", type="n",
+     main = paste("Mean connectivity"))
+text(sft$fitIndices[,1], sft$fitIndices[,5], labels=powers, cex=cex1,col="red")
+dev.off()
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 5	WGCNA construction
+#
+#=====================================================================================
+
+softPower = 30;# this softpower is based on the values from above... want to choose a fit where the top of the scale independence is reaching a plateau, similar to the bottom of the mean connectivity; ideally want an R^2 of close to 1 to see differences; cant go above 30 here
+net = blockwiseModules(clean, power = softPower, networkType = "signed",
+                       TOMType = "signed", minModuleSize = 30, #Make min mod size 30
+                       reassignThreshold = 0, mergeCutHeight = 0.25,
+                       numericLabels = TRUE, pamRespectsDendro = FALSE,
+                       saveTOMs = TRUE,
+                       saveTOMFileBase = "Trypsin_min_modsize_30_protein_ProDataTOM", 
+                       verbose = 3)
+table(net$colors)
+
+```
+
+#Figure S7A
+```{r}
+# open a graphics window
+pdf("Trypsin_Proteome_midmodsize_30_Dendrogram.pdf",12,9)
+#sizeGrWindow(12, 9)
+# Convert labels to colors for plotting
+mergedColors = labels2colors(net$colors)
+# Plot the dendrogram and the module colors underneath
+plotDendroAndColors(net$dendrograms[[1]], mergedColors[net$blockGenes[[1]]],
+                    "Module colors",
+                    dendroLabels = FALSE, hang = 0.03,
+                    addGuide = TRUE, guideHang = 0.05)
+dev.off()	
+```
+#Figure S7B
+```{r}
+#=====================================================================================
+#
+#  Code chunk 7	Modules analysis
+#
+#=====================================================================================
+
+moduleLabels = net$colors
+moduleColors = labels2colors(net$colors)
+MEs = net$MEs;
+geneTree = net$dendrograms[[1]];
+# save(MEs, moduleLabels, moduleColors, geneTree, file = "ProData-networkConstruction-auto.RData")
+#=====================================================================================
+#
+#  Code chunk 8	Peptide significance calculation
+#
+#=====================================================================================
+
+# Define numbers of genes and samples
+nGenes = ncol(clean);
+nSamples = nrow(clean);
+# Recalculate MEs with color labels
+MEs0 = moduleEigengenes(clean, moduleColors)$eigengenes
+MEs = orderMEs(MEs0)
+moduleTraitCor = cor(MEs, datTraits, use = "p"); #Error: 'x' and 'y' have incompatible dimensions (unequal numbers of rows).
+moduleTraitPvalue = corPvalueStudent(moduleTraitCor, nSamples);
+
+#=====================================================================================
+#
+#  Code chunk 9	Module-trait relationships
+#
+#=====================================================================================
+
+# open a graphics window
+pdf("Trypsin_Proteome_Midmodsize30_ModuleTraitRelationships.pdf",5,6)
+# sizeGrWindow(10,6)
+# Will display correlations and their p-values
+textMatrix =  paste(signif(moduleTraitCor, 2), "\n(",
+                    signif(moduleTraitPvalue, 1), ")", sep = "");
+dim(textMatrix) = dim(moduleTraitCor)
+par(mar = c(6, 8.5, 3, 3));
+# Display the correlation values within a heatmap plot
+labeledHeatmap(Matrix = moduleTraitCor,
+               xLabels = names(datTraits),
+               yLabels = names(MEs),
+               ySymbols = names(MEs),
+               colorLabels = FALSE,
+               colors = blueWhiteRed(50),
+               textMatrix = textMatrix,
+               setStdMargins = FALSE,
+               cex.text = 0.5,
+               zlim = c(-1,1),
+               main = paste("Module-trait relationships"))
+dev.off()
+
+
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 10 Correlated eigenpeptide in modules associated with traits
+#
+#=====================================================================================
+
+# Define variable Biofuel containing the Biofuel column of datTrait
+Differentiating = as.data.frame(datTraits$Differentiating);
+names(Differentiating) = "Differentiating"
+# names (colors) of the modules
+modNames = substring(names(MEs), 3)
+
+geneModuleMembership = as.data.frame(cor(clean, MEs, use = "p"));
+MMPvalue = as.data.frame(corPvalueStudent(as.matrix(geneModuleMembership), nSamples));
+names(geneModuleMembership) = paste("MM", modNames, sep="");
+names(MMPvalue) = paste("p.MM", modNames, sep="");
+geneTraitSignificance = as.data.frame(cor(clean, Differentiating, use = "p"));
+GSPvalue = as.data.frame(corPvalueStudent(as.matrix(geneTraitSignificance), nSamples));
+names(geneTraitSignificance) = paste("GS.", names(Differentiating), sep="");
+names(GSPvalue) = paste("p.GS.", names(Differentiating), sep="");
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 11	WGCNA results Output 
+#
+#=====================================================================================
+
+# Create the starting data frame
+geneInfo0 = data.frame(Accession = names(clean),
+                       moduleColor = moduleColors,
+                       geneTraitSignificance,GSPvalue)
+# Order modules by their significance for Biofuel
+modOrder = order(-abs(cor(MEs, Differentiating, use = "p")));
+# Add module membership information in the chosen order
+for (mod in 1:ncol(geneModuleMembership))
+{
+  oldNames = names(geneInfo0)
+  geneInfo0 = data.frame(geneInfo0, geneModuleMembership[, modOrder[mod]], 
+                         MMPvalue[, modOrder[mod]]);
+  names(geneInfo0) = c(oldNames, paste("MM.", modNames[modOrder[mod]], sep=""),
+                       paste("p.MM.", modNames[modOrder[mod]], sep=""))
+}
+
+geneInfo0<- na.omit(geneInfo0)
+# Order the genes in the geneInfo variable first by module color, then by geneTraitSignificance
+geneOrder = order(geneInfo0$moduleColor, -abs(geneInfo0$GS.Differentiating));
+geneInfo = geneInfo0[geneOrder, ]
+
+#save WGCNA results
+write.csv(geneInfo, file = "Trypsin_Proteome_minmodsize30_WGCNA_Result.csv", row.names = FALSE)
+
+```
+
+
+#Kme sites
+
+```{r}
+
+All_Kme <- read.csv("Trypsin_Chymo_Kmesites_allabund_3.11.25.csv")
+
+Sig_Kme <- read.csv("All_Sig_Kme_3.11.25.csv")
+
+Kme_datTraits <- read.csv("Kme_datTraits.csv")
+```
+
+```{r}
+
+Sig_Kme_clean <- Sig_Kme[,c(58,41:52)] #'Format4_unique' and Norm replicate counts
+```
+
+# SIG Kme
+```{r}
+
+# Read in the data set		
+rownames(Sig_Kme_clean)<- Sig_Kme_clean[,c(1)]
+Sig_Kme_clean<- Sig_Kme_clean[,-c(1)]
+
+# Take a quick look at what is in the data set:
+colnames(Sig_Kme_clean)<- Kme_datTraits$Sample
+
+dim(Sig_Kme_clean) 
+names(Sig_Kme_clean)
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 3	Load traits data
+#
+#=====================================================================================
+datTraits <- Kme_datTraits
+rownames(datTraits)=datTraits[,1];datTraits=datTraits[,-1]
+dim(datTraits);names(datTraits)
+
+```
+
+```{r}
+
+#=====================================================================================
+#
+#  Code chunk 4 SoftThreshold chosen
+#
+#=====================================================================================
+clean<- as.data.frame(t(Sig_Kme_clean)) #transpose so rows are samples and columns are protein accessions
+# Choose a set of soft-thresholding powers
+powers = c(c(1:10), seq(from = 10, to=30, by=2)) #seq is what is shown on graph (10 to 30 in increments of 2)
+# Call the network topology analysis function
+sft = pickSoftThreshold(clean, powerVector = powers, verbose = 5, networkType = "signed")
+# Plot the results:
+svg("Sig_Kme_ScaleInd_MeanConn.svg",10,5)
+# sizeGrWindow(9, 5)
+par(mfrow = c(1,2));
+cex1 = 0.9;
+# Scale-free topology fit index as a function of the soft-thresholding power
+plot(sft$fitIndices[,1], -sign(sft$fitIndices[,3])*sft$fitIndices[,2],
+     xlab="Soft Threshold (power)",ylab="Scale Free Topology Model Fit R^2",type="n",
+     main = paste("Scale independence"));
+text(sft$fitIndices[,1], -sign(sft$fitIndices[,3])*sft$fitIndices[,2],
+     labels=powers,cex=cex1,col="red");
+# this line corresponds to using an R^2 cut-off of h
+abline(h=0.85,col="red")
+# Mean connectivity as a function of the soft-thresholding power
+plot(sft$fitIndices[,1], sft$fitIndices[,5],
+     xlab="Soft Threshold (power)",ylab="Mean Connectivity", type="n",
+     main = paste("Mean connectivity"))
+text(sft$fitIndices[,1], sft$fitIndices[,5], labels=powers, cex=cex1,col="red")
+dev.off()
+```
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 5	WGCNA construction
+#
+#=====================================================================================
+
+softPower = 18;# this softpower is based on the values from above... want to choose a fit where the top of the scale independence is reaching a plateau, similar to the bottom of the mean connectivity; ideally want an R^2 of close to 1 to see differences
+net = blockwiseModules(clean, power = softPower, networkType = "signed",
+                       TOMType = "signed", minModuleSize = 10,
+                       reassignThreshold = 0, mergeCutHeight = 0.25,
+                       numericLabels = TRUE, pamRespectsDendro = FALSE,
+                       saveTOMs = TRUE,
+                       saveTOMFileBase = "Sig_Kme_minmodsize10_ProDataTOM", 
+                       verbose = 3)
+table(net$colors)
+
+```
+
+#Figure S13A
+```{r}
+# open a graphics window
+pdf("Sig_Kme_minmodsize10_Dendrogram.pdf",12,9)
+#sizeGrWindow(12, 9)
+# Convert labels to colors for plotting
+mergedColors = labels2colors(net$colors)
+# Plot the dendrogram and the module colors underneath
+plotDendroAndColors(net$dendrograms[[1]], mergedColors[net$blockGenes[[1]]],
+                    "Module colors",
+                    dendroLabels = FALSE, hang = 0.03,
+                    addGuide = TRUE, guideHang = 0.05)
+dev.off()	
+```
+#Figure S13B
+```{r}
+#=====================================================================================
+#
+#  Code chunk 7	Modules analysis
+#
+#=====================================================================================
+
+moduleLabels = net$colors
+moduleColors = labels2colors(net$colors)
+MEs = net$MEs;
+geneTree = net$dendrograms[[1]];
+# save(MEs, moduleLabels, moduleColors, geneTree, file = "ProData-networkConstruction-auto.RData")
+#=====================================================================================
+#
+#  Code chunk 8	Peptide significance calculation
+#
+#=====================================================================================
+
+# Define numbers of genes and samples
+nGenes = ncol(clean);
+nSamples = nrow(clean);
+# Recalculate MEs with color labels
+MEs0 = moduleEigengenes(clean, moduleColors)$eigengenes
+MEs = orderMEs(MEs0)
+moduleTraitCor = cor(MEs, datTraits, use = "p"); #Error: 'x' and 'y' have incompatible dimensions (unequal numbers of rows).
+moduleTraitPvalue = corPvalueStudent(moduleTraitCor, nSamples);
+
+#=====================================================================================
+#
+#  Code chunk 9	Module-trait relationships
+#
+#=====================================================================================
+
+# open a graphics window
+pdf("Sig_Kme_minmodsize10_ModuleTraitRelationships.pdf",5,6)
+# sizeGrWindow(10,6)
+# Will display correlations and their p-values
+textMatrix =  paste(signif(moduleTraitCor, 2), "\n(",
+                    signif(moduleTraitPvalue, 1), ")", sep = "");
+dim(textMatrix) = dim(moduleTraitCor)
+par(mar = c(6, 8.5, 3, 3));
+# Display the correlation values within a heatmap plot
+labeledHeatmap(Matrix = moduleTraitCor,
+               xLabels = names(datTraits),
+               yLabels = names(MEs),
+               ySymbols = names(MEs),
+               colorLabels = FALSE,
+               colors = blueWhiteRed(50),
+               textMatrix = textMatrix,
+               setStdMargins = FALSE,
+               cex.text = 0.5,
+               zlim = c(-1,1),
+               main = paste("Module-trait relationships"))
+dev.off()
+
+
+```
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 10 Correlated eigenpeptide in modules associated with traits
+#
+#=====================================================================================
+
+# Define variable Biofuel containing the Biofuel column of datTrait
+Differentiating = as.data.frame(datTraits$Differentiating);
+names(Differentiating) = "Differentiating"
+# names (colors) of the modules
+modNames = substring(names(MEs), 3)
+
+geneModuleMembership = as.data.frame(cor(clean, MEs, use = "p"));
+MMPvalue = as.data.frame(corPvalueStudent(as.matrix(geneModuleMembership), nSamples));
+names(geneModuleMembership) = paste("MM", modNames, sep="");
+names(MMPvalue) = paste("p.MM", modNames, sep="");
+geneTraitSignificance = as.data.frame(cor(clean, Differentiating, use = "p"));
+GSPvalue = as.data.frame(corPvalueStudent(as.matrix(geneTraitSignificance), nSamples));
+names(geneTraitSignificance) = paste("GS.", names(Differentiating), sep="");
+names(GSPvalue) = paste("p.GS.", names(Differentiating), sep="");
+```
+
+
+```{r}
+#=====================================================================================
+#
+#  Code chunk 11	WGCNA results Output 
+#
+#=====================================================================================
+
+# Create the starting data frame
+geneInfo0 = data.frame(Format4_unique = names(clean),
+                       moduleColor = moduleColors,
+                       geneTraitSignificance,GSPvalue)
+# Order modules by their significance for Biofuel
+modOrder = order(-abs(cor(MEs, Differentiating, use = "p")));
+# Add module membership information in the chosen order
+for (mod in 1:ncol(geneModuleMembership))
+{
+  oldNames = names(geneInfo0)
+  geneInfo0 = data.frame(geneInfo0, geneModuleMembership[, modOrder[mod]], 
+                         MMPvalue[, modOrder[mod]]);
+  names(geneInfo0) = c(oldNames, paste("MM.", modNames[modOrder[mod]], sep=""),
+                       paste("p.MM.", modNames[modOrder[mod]], sep=""))
+}
+
+geneInfo0<- na.omit(geneInfo0)
+# Order the genes in the geneInfo variable first by module color, then by geneTraitSignificance
+geneOrder = order(geneInfo0$moduleColor, -abs(geneInfo0$GS.Differentiating));
+geneInfo = geneInfo0[geneOrder, ]
+
+#save WGCNA results
+write.csv(geneInfo, file = "Sig_Kme_minmodsize10_WGCNA_Result.csv", row.names = FALSE)
+
+```
+
+
+# Separating out modules for STRING and GO term analysis
+
+```{r}
+library(clusterProfiler)
+library(org.Hs.eg.db)
+library(dplyr)
+library(ggplot2)
+```
+
+
+```{r}
+Trypsin_protein_WGCNA <- read.csv("Trypsin_Proteome_minmodsize30_WGCNA_Result.csv")
+
+#Color modules to run:
+
+#Note: all of these also include a grey module- unassigned
+
+unique(Trypsin_protein_WGCNA$moduleColor) #black, blue, brown, green, red, turquoise, yellow
+
+```
+
+# Overall GO term analysis
+
+#Trypsin proteome
+```{r}
+
+#Trypsin proteome
+
+#Make trypsin proteome background
+
+gene<- Trypsin_protein_WGCNA$Accession 
+ 
+genes<-mapIds(org.Hs.eg.db, gene, "ENTREZID", "UNIPROT")
+
+trypsin_go <- as.vector(na.omit(genes)) #Trypsin_go is Background (5384 of 5428 mapped; ~99%)
+```
+
+```{r running function and analysis}
+
+#Go term enrichment function 
+
+#FUNCTION WITH Trypsin PROTEOME AS BACKGROUND
+
+go_enrich<- function(a,x){
+
+df<- a%>%
+  filter(moduleColor == x)
+  
+gene<- df$Accession #Accession column for protein dfs
+ 
+genes<-mapIds(org.Hs.eg.db, gene, "ENTREZID", "UNIPROT")
+
+print("done mapping")
+
+genes<- na.omit(genes)
+
+print("Ready to enrich")
+
+#Go to enrich
+
+genes<- genes[!duplicated(genes)]
+
+go_enriched<- enrichGO(genes,OrgDb = "org.Hs.eg.db", ont="all", universe =trypsin_go) #trypsin_go is background for enrichment analysis
+print("Enriched")
+go_enriched_df<- as.data.frame(go_enriched)
+a<- deparse(substitute(a))
+write.csv(go_enriched_df, paste0(a, "_",x, "GO_terms.csv"))
+print("Wrote file")
+
+#Visualizing
+
+go_enriched_dot<-dotplot(go_enriched, split="ONTOLOGY")+
+  facet_grid(ONTOLOGY~., scale="free")+
+  scale_fill_continuous(limits=c(0,1))
+ggsave(go_enriched_dot, file= paste0(a,"_",x,"GO_terms.svg"), device = "svg", width = 6, height = 10)
+print("Wrote plot")
+
+
+return(go_enriched_df)
+}
+```
+
+#Figure S7C
+```{r}
+#Running function
+
+#Trypsin proteome run: black, blue, brown, green, red, turquoise, yellow, grey
+
+#Trypsin_black <- go_enrich(Trypsin_protein_WGCNA,"black")
+
+Trypsin_blue <- go_enrich(Trypsin_protein_WGCNA,"blue")
+
+Trypsin_brown <- go_enrich(Trypsin_protein_WGCNA,"brown")
+
+#Trypsin_green <- go_enrich(Trypsin_protein_WGCNA,"green")
+
+#Trypsin_red <- go_enrich(Trypsin_protein_WGCNA,"red")
+#no enrichment
+
+Trypsin_turquoise <- go_enrich(Trypsin_protein_WGCNA,"turquoise")
+
+#Trypsin_yellow <- go_enrich(Trypsin_protein_WGCNA,"yellow")
+
+#Trypsin_grey <- go_enrich(Trypsin_protein_WGCNA,"grey")
+  
+```
+
+
+#Kme GO term enrichment (Combined Kme sites Trypsin and Chymo)
+
+```{r}
+Trypsin_protein <- read.csv("Trypsin_protein_pairwise_rel_Expression.csv")
+Chymo_protein <- read.csv("Chymo_protein_pairwise_rel_Expression.csv")
+All_proteins <- rbind(Trypsin_protein[,1:2], Chymo_protein[,1:2])
+```
+
+```{r}
+Sig_Kme <- read.csv("All_Sig_Kme_3.11.25.csv")
+WGCNA_Sig_Kme_March2025 <- read.csv("3.11.25_Sig_Kme_minmodsize10_WGCNA_Result.csv")
+
+Sig_Kme_WGCNA <- inner_join(Sig_Kme[,c(1,58)], WGCNA_Sig_Kme_March2025, by = "Format4_unique")
+
+colnames(Sig_Kme_WGCNA)[1] <- "Accession"
+```
+
+```{r}
+
+#make trypsin + chymo background
+
+gene<- All_proteins$Accession 
+ 
+genes<-mapIds(org.Hs.eg.db, gene, "ENTREZID", "UNIPROT")
+
+all_proteins <- as.vector(na.omit(genes)) #note: duplicate genes will be removed, maps to 8131 (of 8183) of all proteins
+```
+
+```{r running function and analysis}
+
+#FUNCTION WITH TRYPSIN and CHYMO PROTEOME AS BACKGROUND
+
+#Go term enrichment function 
+
+go_enrich<- function(a,x){
+
+df<- a%>%
+  filter(moduleColor == x)
+  
+gene<- df$Accession #Accession column for protein dfs
+ 
+genes<-mapIds(org.Hs.eg.db, gene, "ENTREZID", "UNIPROT")
+
+print("done mapping")
+
+genes<- na.omit(genes)
+
+print("Ready to enrich")
+
+#Go to enrich
+
+genes<- genes[!duplicated(genes)]
+
+go_enriched<- enrichGO(genes,OrgDb = "org.Hs.eg.db", ont="all", universe =all_proteins) #all_proteins (trypsin + chymo background) is background for enrichment analysis
+print("Enriched")
+go_enriched_df<- as.data.frame(go_enriched)
+a<- deparse(substitute(a))
+write.csv(go_enriched_df, paste0(a, "_",x, "GO_terms.csv"))
+print("Wrote file")
+
+#Visualizing
+
+go_enriched_dot<-dotplot(go_enriched, split="ONTOLOGY")+
+  facet_grid(ONTOLOGY~., scale="free")+
+  scale_fill_continuous(limits=c(0,1))
+ggsave(go_enriched_dot, file= paste0(a,"_",x,"GO_terms.svg"), device = "svg", width = 6, height = 10)
+print("Wrote plot")
+
+
+return(go_enriched_df)
+}
+```
+
+#Figure S13C
+
+```{r}
+#Significant Kme #blue, brown, turquoise
+
+
+#Significant Kme
+
+Sig_Kme_blue <- go_enrich(Sig_Kme_WGCNA,"blue")
+
+#Sig_Kme_brown <- go_enrich(Sig_Kme_WGCNA,"brown")
+
+Sig_Kme_turquoise <- go_enrich(Sig_Kme_WGCNA,"turquoise")
+
+#Sig_Kme_grey <- go_enrich(Sig_Kme_WGCNA,"grey")
+
+```
+
+#Enrichment of Kme sites amongst the proteome, not by cluster
+
+```{r}
+All_Kme <- read.csv("Trypsin_Chymo_Kmesites_allabund_3.11.25.csv")
+Sig_Kme <- read.csv("All_Sig_Kme_3.11.25.csv")
+
+Proteome <- read.csv("Trypsin_Chymo_proteome_unique_proteins.csv")
+```
+
+```{r running function and analysis}
+
+#FUNCTION WITH TRYPSIN and CHYMO PROTEOME AS BACKGROUND
+
+#Go term enrichment function 
+
+go_enrich<- function(a){
+
+df<- a
+
+gene<- df$Accession #Accession column for protein dfs
+ 
+genes<-mapIds(org.Hs.eg.db, gene, "ENTREZID", "UNIPROT")
+
+print("done mapping")
+
+genes<- na.omit(genes)
+
+print("Ready to enrich")
+
+#Go to enrich
+
+genes<- genes[!duplicated(genes)]
+
+go_enriched<- enrichGO(genes,OrgDb = "org.Hs.eg.db", ont="all", universe =Proteome) #Trypsin & Chymo proteome as background for enrichment analysis
+print("Enriched")
+go_enriched_df<- as.data.frame(go_enriched)
+a<- deparse(substitute(a))
+write.csv(go_enriched_df, paste0(a, "_", "GO_terms.csv"))
+print("Wrote file")
+
+#Visualizing
+
+go_enriched_dot<-dotplot(go_enriched, split="ONTOLOGY")+
+  facet_grid(ONTOLOGY~., scale="free")+
+  scale_fill_continuous(limits=c(0,1))
+ggsave(go_enriched_dot, file= paste0(a,"_","GO_terms2.svg"), device = "svg", width = 6, height = 10)
+print("Wrote plot")
+
+
+return(go_enriched_df)
+}
+```
+
+#Figures 5B and S12B
+
+```{r}
+Sig_Kme_goEnrich <- go_enrich(Sig_Kme) #Figure 5B
+
+All_Kme_goEnrich <- go_enrich(All_Kme) #Figure S12B
+
+```

@@ -1,0 +1,13 @@
+Sample,Day_0,Day_2,Day_6,Differentiating
+Norm_D0_Rep1,1,0,0,0
+Norm_D0_Rep2,1,0,0,0
+Norm_D0_Rep3,1,0,0,0
+Norm_D0_Rep4,1,0,0,0
+Norm_D2_Rep1,0,1,0,1
+Norm_D2_Rep2,0,1,0,1
+Norm_D2_Rep3,0,1,0,1
+Norm_D2_Rep4,0,1,0,1
+Norm_D6_Rep1,0,0,1,1
+Norm_D6_Rep2,0,0,1,1
+Norm_D6_Rep3,0,0,1,1
+Norm_D6_Rep4,0,0,1,1

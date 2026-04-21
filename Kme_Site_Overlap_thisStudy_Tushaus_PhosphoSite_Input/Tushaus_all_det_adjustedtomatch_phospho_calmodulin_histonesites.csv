@@ -1,0 +1,397 @@
+Protein.Accession,Protein.Description,Position.x,MOD,Format3
+P35579,Myosin-9 OS=Homo sapiens OX=9606 GN=MYH9 PE=1 SV=4,1538,m1,P35579-K1538-m1
+Q9Y2X0,Mediator of RNA polymerase II transcription subunit 16 OS=Homo sapiens OX=9606 GN=MED16 PE=1 SV=2,243,m1,Q9Y2X0-K243-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m1,P68431-K27-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,80,m1,P68431-K79-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m1,Q71DI3-K27-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m1,P68431-K27-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m1,P68431-K27-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,116,m1,P68431-K115-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,116,m1,P68431-K115-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,80,m1,Q71DI3-K79-m1
+O94923,D-glucuronyl C5-epimerase OS=Homo sapiens OX=9606 GN=GLCE PE=1 SV=3,599,m1,O94923-K599-m1
+P22314,Ubiquitin-like modifier-activating enzyme 1 OS=Homo sapiens OX=9606 GN=UBA1 PE=1 SV=3,851,m1,P22314-K851-m1
+P00338,L-lactate dehydrogenase A chain OS=Homo sapiens OX=9606 GN=LDHA PE=1 SV=2,265,m1,P00338-K265-m1
+P00338,L-lactate dehydrogenase A chain OS=Homo sapiens OX=9606 GN=LDHA PE=1 SV=2,245,m1,P00338-K245-m1
+Q7Z2Z2,Elongation factor-like GTPase 1 OS=Homo sapiens OX=9606 GN=EFL1 PE=1 SV=2,184,m1,Q7Z2Z2-K184-m1
+P31948,Stress-induced-phosphoprotein 1 OS=Homo sapiens OX=9606 GN=STIP1 PE=1 SV=1,32,m1,P31948-K32-m1
+P63010,AP-2 complex subunit beta OS=Homo sapiens OX=9606 GN=AP2B1 PE=1 SV=1,495,m1,P63010-K495-m1
+Q9UMN6,Histone-lysine N-methyltransferase 2B OS=Homo sapiens OX=9606 GN=KMT2B PE=1 SV=1,1646,m1,Q9UMN6-K1646-m1
+Q9UMN6,Histone-lysine N-methyltransferase 2B OS=Homo sapiens OX=9606 GN=KMT2B PE=1 SV=1,1678,m1,Q9UMN6-K1678-m1
+P60608,Endogenous retrovirus group FC1 member 1 Env polyprotein OS=Homo sapiens OX=9606 GN=ERVFC1-1 PE=1 SV=1,117,m1,P60608-K117-m1
+Q9Y4K4,Mitogen-activated protein kinase kinase kinase kinase 5 OS=Homo sapiens OX=9606 GN=MAP4K5 PE=1 SV=2,155,m1,Q9Y4K4-K155-m1
+Q96L93,Kinesin-like protein KIF16B OS=Homo sapiens OX=9606 GN=KIF16B PE=1 SV=2,1062,m1,Q96L93-K1062-m1
+Q58FF6,Putative heat shock protein HSP 90-beta 4 OS=Homo sapiens OX=9606 GN=HSP90AB4P PE=5 SV=1,414,m1,Q58FF6-K414-m1
+P07355,Annexin A2 OS=Homo sapiens OX=9606 GN=ANXA2 PE=1 SV=2,104,m1,P07355-K104-m1
+P62805,Histone H4 OS=Homo sapiens OX=9606 GN=H4C1 PE=1 SV=2,21,m1,P62805-K20-m1
+P62805,Histone H4 OS=Homo sapiens OX=9606 GN=H4C1 PE=1 SV=2,21,m1,P62805-K20-m1
+P30101,Protein disulfide-isomerase A3 OS=Homo sapiens OX=9606 GN=PDIA3 PE=1 SV=4,61,m1,P30101-K61-m1
+Q99873,Protein arginine N-methyltransferase 1 OS=Homo sapiens OX=9606 GN=PRMT1 PE=1 SV=3,228,m1,Q99873-K228-m1
+Q9H4M9,EH domain-containing protein 1 OS=Homo sapiens OX=9606 GN=EHD1 PE=1 SV=2,58,m1,Q9H4M9-K58-m1
+Q96JB1,Dynein axonemal heavy chain 8 OS=Homo sapiens OX=9606 GN=DNAH8 PE=1 SV=2,1273,m1,Q96JB1-K1273-m1
+Q9Y6G9,Cytoplasmic dynein 1 light intermediate chain 1 OS=Homo sapiens OX=9606 GN=DYNC1LI1 PE=1 SV=3,331,m1,Q9Y6G9-K331-m1
+Q5T1N1,Protein AKNAD1 OS=Homo sapiens OX=9606 GN=AKNAD1 PE=1 SV=3,461,m1,Q5T1N1-K461-m1
+Q5T1N1,Protein AKNAD1 OS=Homo sapiens OX=9606 GN=AKNAD1 PE=1 SV=3,447,m1,Q5T1N1-K447-m1
+P63261,"Actin, cytoplasmic 2 OS=Homo sapiens OX=9606 GN=ACTG1 PE=1 SV=1",68,m1,P63261-K68-m1
+Q8TCC3,"39S ribosomal protein L30, mitochondrial OS=Homo sapiens OX=9606 GN=MRPL30 PE=1 SV=1",140,m1,Q8TCC3-K140-m1
+Q5VTB9,E3 ubiquitin-protein ligase RNF220 OS=Homo sapiens OX=9606 GN=RNF220 PE=1 SV=1,467,m1,Q5VTB9-K467-m1
+P10586,Receptor-type tyrosine-protein phosphatase F OS=Homo sapiens OX=9606 GN=PTPRF PE=1 SV=2,204,m1,P10586-K204-m1
+P25685,DnaJ homolog subfamily B member 1 OS=Homo sapiens OX=9606 GN=DNAJB1 PE=1 SV=4,209,m1,P25685-K209-m1
+O00423,Echinoderm microtubule-associated protein-like 1 OS=Homo sapiens OX=9606 GN=EML1 PE=1 SV=3,106,m1,O00423-K106-m1
+P60604,Ubiquitin-conjugating enzyme E2 G2 OS=Homo sapiens OX=9606 GN=UBE2G2 PE=1 SV=1,14,m1,P60604-K14-m1
+P09651,Heterogeneous nuclear ribonucleoprotein A1 OS=Homo sapiens OX=9606 GN=HNRNPA1 PE=1 SV=5,161,m1,P09651-K161-m1
+P01111,GTPase NRas OS=Homo sapiens OX=9606 GN=NRAS PE=1 SV=1,88,m1,P01111-K88-m1
+Q9UJL9,Zinc finger protein 69 homolog B OS=Homo sapiens OX=9606 GN=ZFP69B PE=1 SV=2,501,m1,Q9UJL9-K501-m1
+Q8IZF6,Adhesion G-protein coupled receptor G4 OS=Homo sapiens OX=9606 GN=ADGRG4 PE=2 SV=2,550,m1,Q8IZF6-K550-m1
+Q14240,Eukaryotic initiation factor 4A-II OS=Homo sapiens OX=9606 GN=EIF4A2 PE=1 SV=2,248,m1,Q14240-K248-m1
+Q14240,Eukaryotic initiation factor 4A-II OS=Homo sapiens OX=9606 GN=EIF4A2 PE=1 SV=2,239,m1,Q14240-K239-m1
+Q9NR09,Baculoviral IAP repeat-containing protein 6 OS=Homo sapiens OX=9606 GN=BIRC6 PE=1 SV=3,4534,m1,Q9NR09-K4534-m1
+P14868,"Aspartate--tRNA ligase, cytoplasmic OS=Homo sapiens OX=9606 GN=DARS1 PE=1 SV=2",126,m1,P14868-K126-m1
+P83881,60S ribosomal protein L36a OS=Homo sapiens OX=9606 GN=RPL36A PE=1 SV=2,53,m1,P83881-K53-m1
+P83881,60S ribosomal protein L36a OS=Homo sapiens OX=9606 GN=RPL36A PE=1 SV=2,53,m1,P83881-K53-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m1,Q71DI3-K27-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m1,Q71DI3-K27-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,116,m1,Q71DI3-K115-m1
+Q01081,Splicing factor U2AF 35 kDa subunit OS=Homo sapiens OX=9606 GN=U2AF1 PE=1 SV=3,39,m1,Q01081-K39-m1
+Q8NHW5,60S acidic ribosomal protein P0-like OS=Homo sapiens OX=9606 GN=RPLP0P6 PE=5 SV=1,246,m1,Q8NHW5-K246-m1
+P07437,Tubulin beta chain OS=Homo sapiens OX=9606 GN=TUBB PE=1 SV=2,350,m1,P07437-K350-m1
+P83881,60S ribosomal protein L36a OS=Homo sapiens OX=9606 GN=RPL36A PE=1 SV=2,53,m1,P83881-K53-m1
+Q15758,Neutral amino acid transporter B(0) OS=Homo sapiens OX=9606 GN=SLC1A5 PE=1 SV=2,522,m1,Q15758-K522-m1
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,80,m1,P84243-K79-m1
+Q9Y6V0,Protein piccolo OS=Homo sapiens OX=9606 GN=PCLO PE=1 SV=5,2070,m1,Q9Y6V0-K2070-m1
+Q9Y6V0,Protein piccolo OS=Homo sapiens OX=9606 GN=PCLO PE=1 SV=5,2057,m1,Q9Y6V0-K2057-m1
+Q09028,Histone-binding protein RBBP4 OS=Homo sapiens OX=9606 GN=RBBP4 PE=1 SV=3,264,m1,Q09028-K264-m1
+Q3ZCT1,Zinc finger protein 260 OS=Homo sapiens OX=9606 GN=ZNF260 PE=1 SV=3,330,m1,Q3ZCT1-K330-m1
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m1,P68104-K165-m1
+Q01081,Splicing factor U2AF 35 kDa subunit OS=Homo sapiens OX=9606 GN=U2AF1 PE=1 SV=3,39,m1,Q01081-K39-m1
+Q9P2R7,"Succinate--CoA ligase [ADP-forming] subunit beta, mitochondrial OS=Homo sapiens OX=9606 GN=SUCLA2 PE=1 SV=3",205,m1,Q9P2R7-K205-m1
+Q5JRX3,"Presequence protease, mitochondrial OS=Homo sapiens OX=9606 GN=PITRM1 PE=1 SV=3",624,m1,Q5JRX3-K624-m1
+Q6VVX0,Vitamin D 25-hydroxylase OS=Homo sapiens OX=9606 GN=CYP2R1 PE=1 SV=1,173,m1,Q6VVX0-K173-m1
+Q9C0F3,Zinc finger protein 436 OS=Homo sapiens OX=9606 GN=ZNF436 PE=1 SV=2,248,m1,Q9C0F3-K248-m1
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m1,P68104-K165-m1
+P35580,Myosin-10 OS=Homo sapiens OX=9606 GN=MYH10 PE=1 SV=3,106,m1,P35580-K106-m1
+Q01850,Cerebellar degeneration-related protein 2 OS=Homo sapiens OX=9606 GN=CDR2 PE=1 SV=2,100,m1,Q01850-K100-m1
+O95900,Mitochondrial mRNA pseudouridine synthase TRUB2 OS=Homo sapiens OX=9606 GN=TRUB2 PE=1 SV=1,296,m1,O95900-K296-m1
+Q9NSY0,Nuclear receptor-binding protein 2 OS=Homo sapiens OX=9606 GN=NRBP2 PE=1 SV=2,421,m1,Q9NSY0-K421-m1
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,28,m1,P84243-K27-m1
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,116,m1,P84243-K115-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+P11216,"Glycogen phosphorylase, brain form OS=Homo sapiens OX=9606 GN=PYGB PE=1 SV=5",254,m1,P11216-K254-m1
+O14594,Neurocan core protein OS=Homo sapiens OX=9606 GN=NCAN PE=1 SV=3,97,m1,O14594-K97-m1
+Q05639,Elongation factor 1-alpha 2 OS=Homo sapiens OX=9606 GN=EEF1A2 PE=1 SV=1,55,m1,Q05639-K55-m1
+P63104,14-3-3 protein zeta/delta OS=Homo sapiens OX=9606 GN=YWHAZ PE=1 SV=1,212,m1,P63104-K212-m1
+Q9Y490,Talin-1 OS=Homo sapiens OX=9606 GN=TLN1 PE=1 SV=3,58,m1,Q9Y490-K58-m1
+Q9UPP5,AP2-interacting clathrin-endocytosis protein OS=Homo sapiens OX=9606 GN=KIAA1107 PE=1 SV=3,422,m1,Q9UPP5-K422-m1
+Q96T51,RUN and FYVE domain-containing protein 1 OS=Homo sapiens OX=9606 GN=RUFY1 PE=1 SV=2,596,m1,Q96T51-K596-m1
+Q9Y2K2,Serine/threonine-protein kinase SIK3 OS=Homo sapiens OX=9606 GN=SIK3 PE=1 SV=4,1240,m1,Q9Y2K2-K1240-m1
+P31946,14-3-3 protein beta/alpha OS=Homo sapiens OX=9606 GN=YWHAB PE=1 SV=3,214,m1,P31946-K214-m1
+Q9NW64,Pre-mRNA-splicing factor RBM22 OS=Homo sapiens OX=9606 GN=RBM22 PE=1 SV=1,185,m1,Q9NW64-K185-m1
+Q9NW64,Pre-mRNA-splicing factor RBM22 OS=Homo sapiens OX=9606 GN=RBM22 PE=1 SV=1,185,m1,Q9NW64-K185-m1
+P02768,Albumin OS=Homo sapiens OX=9606 GN=ALB PE=1 SV=2,558,m1,P02768-K558-m1
+P02768,Albumin OS=Homo sapiens OX=9606 GN=ALB PE=1 SV=2,75,m1,P02768-K75-m1
+Q9UPP5,AP2-interacting clathrin-endocytosis protein OS=Homo sapiens OX=9606 GN=KIAA1107 PE=1 SV=3,415,m1,Q9UPP5-K415-m1
+A5A3E0,POTE ankyrin domain family member F OS=Homo sapiens OX=9606 GN=POTEF PE=1 SV=2,938,m1,A5A3E0-K938-m1
+P13667,Protein disulfide-isomerase A4 OS=Homo sapiens OX=9606 GN=PDIA4 PE=1 SV=2,210,m1,P13667-K210-m1
+Q12888,TP53-binding protein 1 OS=Homo sapiens OX=9606 GN=TP53BP1 PE=1 SV=2,868,m1,Q12888-K868-m1
+Q12888,TP53-binding protein 1 OS=Homo sapiens OX=9606 GN=TP53BP1 PE=1 SV=2,883,m1,Q12888-K883-m1
+P23528,Cofilin-1 OS=Homo sapiens OX=9606 GN=CFL1 PE=1 SV=3,53,m1,P23528-K53-m1
+Q9NPI6,mRNA-decapping enzyme 1A OS=Homo sapiens OX=9606 GN=DCP1A PE=1 SV=3,537,m1,Q9NPI6-K537-m1
+P12814,Alpha-actinin-1 OS=Homo sapiens OX=9606 GN=ACTN1 PE=1 SV=2,236,m1,P12814-K236-m1
+P53677,AP-3 complex subunit mu-2 OS=Homo sapiens OX=9606 GN=AP3M2 PE=1 SV=1,316,m1,P53677-K316-m1
+P53677,AP-3 complex subunit mu-2 OS=Homo sapiens OX=9606 GN=AP3M2 PE=1 SV=1,303,m1,P53677-K303-m1
+P08069,Insulin-like growth factor 1 receptor OS=Homo sapiens OX=9606 GN=IGF1R PE=1 SV=1,688,m1,P08069-K688-m1
+Q9NW68,BSD domain-containing protein 1 OS=Homo sapiens OX=9606 GN=BSDC1 PE=1 SV=1,397,m1,Q9NW68-K397-m1
+O60825,"6-phosphofructo-2-kinase/fructose-2,6-bisphosphatase 2 OS=Homo sapiens OX=9606 GN=PFKFB2 PE=1 SV=2",279,m1,O60825-K279-m1
+Q6P9B6,MTOR-associated protein MEAK7 OS=Homo sapiens OX=9606 GN=MEAK7 PE=1 SV=2,174,m1,Q6P9B6-K174-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,80,m1,Q16695-K79-m1
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m1,P68104-K165-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,80,m2,P68431-K79-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m1,P68104-K165-m1
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,55,m1,P68104-K55-m1
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,79,m1,P68104-K79-m1
+P60709,"Actin, cytoplasmic 1 OS=Homo sapiens OX=9606 GN=ACTB PE=1 SV=1",68,m1,P60709-K68-m1
+P30533,Alpha-2-macroglobulin receptor-associated protein OS=Homo sapiens OX=9606 GN=LRPAP1 PE=1 SV=1,43,m1,P30533-K43-m1
+Q09666,Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens OX=9606 GN=AHNAK PE=1 SV=2,2865,m1,Q09666-K2865-m1
+Q09666,Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens OX=9606 GN=AHNAK PE=1 SV=2,2859,m1,Q09666-K2859-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,37,m2,P68431-K36-m2
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,37,m2,Q71DI3-K36-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,116,m1,Q16695-K115-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,80,m2,Q71DI3-K79-m2
+Q4G163,F-box only protein 43 OS=Homo sapiens OX=9606 GN=FBXO43 PE=1 SV=3,502,m1,Q4G163-K502-m1
+Q9Y2H6,Fibronectin type-III domain-containing protein 3A OS=Homo sapiens OX=9606 GN=FNDC3A PE=1 SV=4,740,m1,Q9Y2H6-K740-m1
+Q12955,Ankyrin-3 OS=Homo sapiens OX=9606 GN=ANK3 PE=1 SV=3,83,m1,Q12955-K83-m1
+P62917,60S ribosomal protein L8 OS=Homo sapiens OX=9606 GN=RPL8 PE=1 SV=2,119,m1,P62917-K119-m1
+P50993,Sodium/potassium-transporting ATPase subunit alpha-2 OS=Homo sapiens OX=9606 GN=ATP1A2 PE=1 SV=1,411,m1,P50993-K411-m1
+Q9ULD0,"2-oxoglutarate dehydrogenase-like, mitochondrial OS=Homo sapiens OX=9606 GN=OGDHL PE=1 SV=3",486,m1,Q9ULD0-K486-m1
+P35749,Myosin-11 OS=Homo sapiens OX=9606 GN=MYH11 PE=1 SV=3,1200,m1,P35749-K1200-m1
+Q15024,Exosome complex component RRP42 OS=Homo sapiens OX=9606 GN=EXOSC7 PE=1 SV=3,276,m1,Q15024-K276-m1
+A6NMB9,Fidgetin-like protein 2 OS=Homo sapiens OX=9606 GN=FIGNL2 PE=2 SV=2,312,m1,A6NMB9-K312-m1
+Q9BYX7,Putative beta-actin-like protein 3 OS=Homo sapiens OX=9606 GN=POTEKP PE=5 SV=1,238,m1,Q9BYX7-K238-m1
+Q8WZ42,Titin OS=Homo sapiens OX=9606 GN=TTN PE=1 SV=4,25102,m1,Q8WZ42-K25102-m1
+Q9H098,Protein FAM107B OS=Homo sapiens OX=9606 GN=FAM107B PE=1 SV=1,77,m1,Q9H098-K77-m1
+P62136,Serine/threonine-protein phosphatase PP1-alpha catalytic subunit OS=Homo sapiens OX=9606 GN=PPP1CA PE=1 SV=1,301,m1,P62136-K301-m1
+P54652,Heat shock-related 70 kDa protein 2 OS=Homo sapiens OX=9606 GN=HSPA2 PE=1 SV=1,496,m1,P54652-K496-m1
+Q9NRA8,Eukaryotic translation initiation factor 4E transporter OS=Homo sapiens OX=9606 GN=EIF4ENIF1 PE=1 SV=2,65,m1,Q9NRA8-K65-m1
+P45984,Mitogen-activated protein kinase 9 OS=Homo sapiens OX=9606 GN=MAPK9 PE=1 SV=2,5,m2,P45984-K5-m2
+Q10469,"Alpha-1,6-mannosyl-glycoprotein 2-beta-N-acetylglucosaminyltransferase OS=Homo sapiens OX=9606 GN=MGAT2 PE=1 SV=1",403,m2,Q10469-K403-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m2,P0DP23-K116-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m2,P0DP23-K116-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m2,P0DP23-K116-m2
+Q8WXH0,Nesprin-2 OS=Homo sapiens OX=9606 GN=SYNE2 PE=1 SV=3,1567,m2,Q8WXH0-K1567-m2
+P56373,P2X purinoceptor 3 OS=Homo sapiens OX=9606 GN=P2RX3 PE=1 SV=2,385,m2,P56373-K385-m2
+Q8WWM7,Ataxin-2-like protein OS=Homo sapiens OX=9606 GN=ATXN2L PE=1 SV=2,3,m2,Q8WWM7-K3-m2
+Q13393,Phospholipase D1 OS=Homo sapiens OX=9606 GN=PLD1 PE=1 SV=1,756,m2,Q13393-K756-m2
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,80,m2,P84243-K79-m2
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m2,P68431-K27-m2
+Q8WTR7,Zinc finger protein 473 OS=Homo sapiens OX=9606 GN=ZNF473 PE=1 SV=1,429,m2,Q8WTR7-K429-m2
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,10,m2,P68431-K9-m2
+P12931,Proto-oncogene tyrosine-protein kinase Src OS=Homo sapiens OX=9606 GN=SRC PE=1 SV=3,346,m2,P12931-K346-m2
+P27824,Calnexin OS=Homo sapiens OX=9606 GN=CANX PE=1 SV=2,384,m2,P27824-K384-m2
+Q9UM54,Unconventional myosin-VI OS=Homo sapiens OX=9606 GN=MYO6 PE=1 SV=4,5,m2,Q9UM54-K5-m2
+Q05639,Elongation factor 1-alpha 2 OS=Homo sapiens OX=9606 GN=EEF1A2 PE=1 SV=1,55,m2,Q05639-K55-m2
+Q562R1,Beta-actin-like protein 2 OS=Homo sapiens OX=9606 GN=ACTBL2 PE=1 SV=2,85,m2,Q562R1-K85-m2
+P11586,"C-1-tetrahydrofolate synthase, cytoplasmic OS=Homo sapiens OX=9606 GN=MTHFD1 PE=1 SV=4",620,m2,P11586-K620-m2
+P35222,Catenin beta-1 OS=Homo sapiens OX=9606 GN=CTNNB1 PE=1 SV=1,354,m2,P35222-K354-m2
+P63010,AP-2 complex subunit beta OS=Homo sapiens OX=9606 GN=AP2B1 PE=1 SV=1,490,m2,P63010-K490-m2
+Q9H169,Stathmin-4 OS=Homo sapiens OX=9606 GN=STMN4 PE=1 SV=1,139,m2,Q9H169-K139-m2
+Q9H169,Stathmin-4 OS=Homo sapiens OX=9606 GN=STMN4 PE=1 SV=1,129,m2,Q9H169-K129-m2
+O43395,U4/U6 small nuclear ribonucleoprotein Prp3 OS=Homo sapiens OX=9606 GN=PRPF3 PE=1 SV=2,557,m2,O43395-K557-m2
+O43707,Alpha-actinin-4 OS=Homo sapiens OX=9606 GN=ACTN4 PE=1 SV=2,140,m2,O43707-K140-m2
+Q04656,Copper-transporting ATPase 1 OS=Homo sapiens OX=9606 GN=ATP7A PE=1 SV=4,644,m2,Q04656-K644-m2
+P60608,Endogenous retrovirus group FC1 member 1 Env polyprotein OS=Homo sapiens OX=9606 GN=ERVFC1-1 PE=1 SV=1,117,m2,P60608-K117-m2
+Q8TEA8,D-aminoacyl-tRNA deacylase 1 OS=Homo sapiens OX=9606 GN=DTD1 PE=1 SV=2,90,m2,Q8TEA8-K90-m2
+Q9HBD1,Roquin-2 OS=Homo sapiens OX=9606 GN=RC3H2 PE=1 SV=2,110,m2,Q9HBD1-K110-m2
+P80723,Brain acid soluble protein 1 OS=Homo sapiens OX=9606 GN=BASP1 PE=1 SV=2,210,m2,P80723-K210-m2
+Q05639,Elongation factor 1-alpha 2 OS=Homo sapiens OX=9606 GN=EEF1A2 PE=1 SV=1,55,m2,Q05639-K55-m2
+P04406,Glyceraldehyde-3-phosphate dehydrogenase OS=Homo sapiens OX=9606 GN=GAPDH PE=1 SV=3,186,m2,P04406-K186-m2
+Q8WXC6,COP9 signalosome complex subunit 9 OS=Homo sapiens OX=9606 GN=COPS9 PE=1 SV=3,2,m2,Q8WXC6-K2-m2
+Q15147,"1-phosphatidylinositol 4,5-bisphosphate phosphodiesterase beta-4 OS=Homo sapiens OX=9606 GN=PLCB4 PE=1 SV=3",995,m2,Q15147-K995-m2
+Q6UB35,"Monofunctional C1-tetrahydrofolate synthase, mitochondrial OS=Homo sapiens OX=9606 GN=MTHFD1L PE=1 SV=1",663,m2,Q6UB35-K663-m2
+Q5J8M3,ER membrane protein complex subunit 4 OS=Homo sapiens OX=9606 GN=EMC4 PE=1 SV=2,150,m2,Q5J8M3-K150-m2
+Q58FF6,Putative heat shock protein HSP 90-beta 4 OS=Homo sapiens OX=9606 GN=HSP90AB4P PE=5 SV=1,414,m2,Q58FF6-K414-m2
+Q58FF6,Putative heat shock protein HSP 90-beta 4 OS=Homo sapiens OX=9606 GN=HSP90AB4P PE=5 SV=1,83,m2,Q58FF6-K83-m2
+O95235,Kinesin-like protein KIF20A OS=Homo sapiens OX=9606 GN=KIF20A PE=1 SV=1,102,m2,O95235-K102-m2
+O75317,Ubiquitin carboxyl-terminal hydrolase 12 OS=Homo sapiens OX=9606 GN=USP12 PE=1 SV=2,77,m2,O75317-K77-m2
+P24928,DNA-directed RNA polymerase II subunit RPB1 OS=Homo sapiens OX=9606 GN=POLR2A PE=1 SV=2,213,m2,P24928-K213-m2
+Q9Y5X1,Sorting nexin-9 OS=Homo sapiens OX=9606 GN=SNX9 PE=1 SV=1,440,m2,Q9Y5X1-K440-m2
+P12235,ADP/ATP translocase 1 OS=Homo sapiens OX=9606 GN=SLC25A4 PE=1 SV=4,52,m2,P12235-K52-m2
+Q96JF6,Zinc finger protein 594 OS=Homo sapiens OX=9606 GN=ZNF594 PE=2 SV=3,744,m2,Q96JF6-K744-m2
+Q96JF6,Zinc finger protein 594 OS=Homo sapiens OX=9606 GN=ZNF594 PE=2 SV=3,359,m2,Q96JF6-K359-m2
+Q6NUK1,Calcium-binding mitochondrial carrier protein SCaMC-1 OS=Homo sapiens OX=9606 GN=SLC25A24 PE=1 SV=2,469,m2,Q6NUK1-K469-m2
+O43776,"Asparagine--tRNA ligase, cytoplasmic OS=Homo sapiens OX=9606 GN=NARS1 PE=1 SV=1",38,m2,O43776-K38-m2
+Q9BWS9,Chitinase domain-containing protein 1 OS=Homo sapiens OX=9606 GN=CHID1 PE=1 SV=1,346,m2,Q9BWS9-K346-m2
+Q96C01,Protein FAM136A OS=Homo sapiens OX=9606 GN=FAM136A PE=1 SV=1,48,m2,Q96C01-K48-m2
+Q9NX62,"Golgi-resident adenosine 3',5'-bisphosphate 3'-phosphatase OS=Homo sapiens OX=9606 GN=BPNT2 PE=1 SV=1",93,m2,Q9NX62-K93-m2
+Q9NY65,Tubulin alpha-8 chain OS=Homo sapiens OX=9606 GN=TUBA8 PE=1 SV=1,124,m2,Q9NY65-K124-m2
+Q9P2R3,Rabankyrin-5 OS=Homo sapiens OX=9606 GN=ANKFY1 PE=1 SV=2,931,m2,Q9P2R3-K931-m2
+Q01469,Fatty acid-binding protein 5 OS=Homo sapiens OX=9606 GN=FABP5 PE=1 SV=3,40,m2,Q01469-K40-m2
+P33121,Long-chain-fatty-acid--CoA ligase 1 OS=Homo sapiens OX=9606 GN=ACSL1 PE=1 SV=1,216,m2,P33121-K216-m2
+P33121,Long-chain-fatty-acid--CoA ligase 1 OS=Homo sapiens OX=9606 GN=ACSL1 PE=1 SV=1,207,m2,P33121-K207-m2
+P48643,T-complex protein 1 subunit epsilon OS=Homo sapiens OX=9606 GN=CCT5 PE=1 SV=1,64,m2,P48643-K64-m2
+P63261,"Actin, cytoplasmic 2 OS=Homo sapiens OX=9606 GN=ACTG1 PE=1 SV=1",284,m2,P63261-K284-m2
+P63261,"Actin, cytoplasmic 2 OS=Homo sapiens OX=9606 GN=ACTG1 PE=1 SV=1",284,m2,P63261-K284-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m2,P68104-K165-m2
+Q9HCM2,Plexin-A4 OS=Homo sapiens OX=9606 GN=PLXNA4 PE=1 SV=4,228,m2,Q9HCM2-K228-m2
+Q96JG6,Syndetin OS=Homo sapiens OX=9606 GN=VPS50 PE=1 SV=3,5,m2,Q96JG6-K5-m2
+Q96JG6,Syndetin OS=Homo sapiens OX=9606 GN=VPS50 PE=1 SV=3,3,m2,Q96JG6-K3-m2
+C9JRZ8,Aldo-keto reductase family 1 member B15 OS=Homo sapiens OX=9606 GN=AKR1B15 PE=1 SV=2,179,m2,C9JRZ8-K179-m2
+C9JRZ8,Aldo-keto reductase family 1 member B15 OS=Homo sapiens OX=9606 GN=AKR1B15 PE=1 SV=2,233,m2,C9JRZ8-K233-m2
+O00410,Importin-5 OS=Homo sapiens OX=9606 GN=IPO5 PE=1 SV=4,637,m2,O00410-K637-m2
+P60604,Ubiquitin-conjugating enzyme E2 G2 OS=Homo sapiens OX=9606 GN=UBE2G2 PE=1 SV=1,14,m2,P60604-K14-m2
+Q13362,Serine/threonine-protein phosphatase 2A 56 kDa regulatory subunit gamma isoform OS=Homo sapiens OX=9606 GN=PPP2R5C PE=1 SV=3,322,m2,Q13362-K322-m2
+P62879,Guanine nucleotide-binding protein G(I)/G(S)/G(T) subunit beta-2 OS=Homo sapiens OX=9606 GN=GNB2 PE=1 SV=3,127,m2,P62879-K127-m2
+Q29RF7,Sister chromatid cohesion protein PDS5 homolog A OS=Homo sapiens OX=9606 GN=PDS5A PE=1 SV=1,8,m2,Q29RF7-K8-m2
+Q9UJL9,Zinc finger protein 69 homolog B OS=Homo sapiens OX=9606 GN=ZFP69B PE=1 SV=2,501,m2,Q9UJL9-K501-m2
+P17844,Probable ATP-dependent RNA helicase DDX5 OS=Homo sapiens OX=9606 GN=DDX5 PE=1 SV=1,295,m2,P17844-K295-m2
+O95780,Zinc finger protein 682 OS=Homo sapiens OX=9606 GN=ZNF682 PE=2 SV=1,31,m2,O95780-K31-m2
+Q14240,Eukaryotic initiation factor 4A-II OS=Homo sapiens OX=9606 GN=EIF4A2 PE=1 SV=2,248,m2,Q14240-K248-m2
+P09661,U2 small nuclear ribonucleoprotein A' OS=Homo sapiens OX=9606 GN=SNRPA1 PE=1 SV=2,205,m2,P09661-K205-m2
+P09661,U2 small nuclear ribonucleoprotein A' OS=Homo sapiens OX=9606 GN=SNRPA1 PE=1 SV=2,193,m2,P09661-K193-m2
+P31146,Coronin-1A OS=Homo sapiens OX=9606 GN=CORO1A PE=1 SV=4,20,m2,P31146-K20-m2
+Q7L576,Cytoplasmic FMR1-interacting protein 1 OS=Homo sapiens OX=9606 GN=CYFIP1 PE=1 SV=1,1185,m2,Q7L576-K1185-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m2,P68104-K165-m2
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m2,Q71DI3-K27-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,55,m2,P68104-K55-m2
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,10,m2,Q71DI3-K9-m2
+P50395,Rab GDP dissociation inhibitor beta OS=Homo sapiens OX=9606 GN=GDI2 PE=1 SV=2,253,m2,P50395-K253-m2
+P10809,"60 kDa heat shock protein, mitochondrial OS=Homo sapiens OX=9606 GN=HSPD1 PE=1 SV=2",233,m2,P10809-K233-m2
+Q14194,Dihydropyrimidinase-related protein 1 OS=Homo sapiens OX=9606 GN=CRMP1 PE=1 SV=1,78,m2,Q14194-K78-m2
+Q8TD16,Protein bicaudal D homolog 2 OS=Homo sapiens OX=9606 GN=BICD2 PE=1 SV=1,712,m2,Q8TD16-K712-m2
+Q5JRX3,"Presequence protease, mitochondrial OS=Homo sapiens OX=9606 GN=PITRM1 PE=1 SV=3",399,m2,Q5JRX3-K399-m2
+P61158,Actin-related protein 3 OS=Homo sapiens OX=9606 GN=ACTR3 PE=1 SV=3,75,m2,P61158-K75-m2
+Q6VVX0,Vitamin D 25-hydroxylase OS=Homo sapiens OX=9606 GN=CYP2R1 PE=1 SV=1,173,m2,Q6VVX0-K173-m2
+Q6VVX0,Vitamin D 25-hydroxylase OS=Homo sapiens OX=9606 GN=CYP2R1 PE=1 SV=1,173,m2,Q6VVX0-K173-m2
+P49915,GMP synthase [glutamine-hydrolyzing] OS=Homo sapiens OX=9606 GN=GMPS PE=1 SV=1,358,m2,P49915-K358-m2
+Q6VMQ6,Activating transcription factor 7-interacting protein 1 OS=Homo sapiens OX=9606 GN=ATF7IP PE=1 SV=3,530,m2,Q6VMQ6-K530-m2
+P31150,Rab GDP dissociation inhibitor alpha OS=Homo sapiens OX=9606 GN=GDI1 PE=1 SV=2,253,m2,P31150-K253-m2
+Q8NFC6,Biorientation of chromosomes in cell division protein 1-like 1 OS=Homo sapiens OX=9606 GN=BOD1L1 PE=1 SV=2,1136,m2,Q8NFC6-K1136-m2
+Q86VP6,Cullin-associated NEDD8-dissociated protein 1 OS=Homo sapiens OX=9606 GN=CAND1 PE=1 SV=2,1191,m2,Q86VP6-K1191-m2
+Q9Y6M7,Sodium bicarbonate cotransporter 3 OS=Homo sapiens OX=9606 GN=SLC4A7 PE=1 SV=2,477,m2,Q9Y6M7-K477-m2
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,10,m2,P84243-K9-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,55,m2,P68104-K55-m2
+P54578,Ubiquitin carboxyl-terminal hydrolase 14 OS=Homo sapiens OX=9606 GN=USP14 PE=1 SV=3,348,m2,P54578-K348-m2
+Q6PGP7,Tetratricopeptide repeat protein 37 OS=Homo sapiens OX=9606 GN=TTC37 PE=1 SV=1,1044,m2,Q6PGP7-K1044-m2
+Q86X55,Histone-arginine methyltransferase CARM1 OS=Homo sapiens OX=9606 GN=CARM1 PE=1 SV=3,280,m2,Q86X55-K280-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,37,m2,Q16695-K36-m2
+Q9Y2W1,Thyroid hormone receptor-associated protein 3 OS=Homo sapiens OX=9606 GN=THRAP3 PE=1 SV=2,202,m2,Q9Y2W1-K202-m2
+P63104,14-3-3 protein zeta/delta OS=Homo sapiens OX=9606 GN=YWHAZ PE=1 SV=1,212,m2,P63104-K212-m2
+P04075,Fructose-bisphosphate aldolase A OS=Homo sapiens OX=9606 GN=ALDOA PE=1 SV=2,230,m2,P04075-K230-m2
+Q9Y2W1,Thyroid hormone receptor-associated protein 3 OS=Homo sapiens OX=9606 GN=THRAP3 PE=1 SV=2,202,m2,Q9Y2W1-K202-m2
+Q96T51,RUN and FYVE domain-containing protein 1 OS=Homo sapiens OX=9606 GN=RUFY1 PE=1 SV=2,428,m2,Q96T51-K428-m2
+Q9NR50,Translation initiation factor eIF-2B subunit gamma OS=Homo sapiens OX=9606 GN=EIF2B3 PE=1 SV=1,72,m2,Q9NR50-K72-m2
+Q8TDZ2,[F-actin]-monooxygenase MICAL1 OS=Homo sapiens OX=9606 GN=MICAL1 PE=1 SV=2,288,m2,Q8TDZ2-K288-m2
+O14682,Ectoderm-neural cortex protein 1 OS=Homo sapiens OX=9606 GN=ENC1 PE=1 SV=2,263,m2,O14682-K263-m2
+P55072,Transitional endoplasmic reticulum ATPase OS=Homo sapiens OX=9606 GN=VCP PE=1 SV=4,18,m2,P55072-K18-m2
+P55072,Transitional endoplasmic reticulum ATPase OS=Homo sapiens OX=9606 GN=VCP PE=1 SV=4,8,m2,P55072-K8-m2
+Q9UPP5,AP2-interacting clathrin-endocytosis protein OS=Homo sapiens OX=9606 GN=KIAA1107 PE=1 SV=3,422,m2,Q9UPP5-K422-m2
+Q9P2R6,Arginine-glutamic acid dipeptide repeats protein OS=Homo sapiens OX=9606 GN=RERE PE=1 SV=2,1171,m2,Q9P2R6-K1171-m2
+Q9NQW7,Xaa-Pro aminopeptidase 1 OS=Homo sapiens OX=9606 GN=XPNPEP1 PE=1 SV=3,580,m2,Q9NQW7-K580-m2
+Q9BUF5,Tubulin beta-6 chain OS=Homo sapiens OX=9606 GN=TUBB6 PE=1 SV=1,216,m2,Q9BUF5-K216-m2
+P12814,Alpha-actinin-1 OS=Homo sapiens OX=9606 GN=ACTN1 PE=1 SV=2,236,m2,P12814-K236-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,80,m2,Q16695-K79-m2
+Q96PD2,"Discoidin, CUB and LCCL domain-containing protein 2 OS=Homo sapiens OX=9606 GN=DCBLD2 PE=1 SV=1",146,m2,Q96PD2-K146-m2
+P20929,Nebulin OS=Homo sapiens OX=9606 GN=NEB PE=1 SV=5,4388,m2,P20929-K4388-m2
+Q8TCU6,"Phosphatidylinositol 3,4,5-trisphosphate-dependent Rac exchanger 1 protein OS=Homo sapiens OX=9606 GN=PREX1 PE=1 SV=3",1249,m2,Q8TCU6-K1249-m2
+Q9ULV4,Coronin-1C OS=Homo sapiens OX=9606 GN=CORO1C PE=1 SV=1,428,m2,Q9ULV4-K428-m2
+O43504,Ragulator complex protein LAMTOR5 OS=Homo sapiens OX=9606 GN=LAMTOR5 PE=1 SV=1,14,m2,O43504-K14-m2
+P50990,T-complex protein 1 subunit theta OS=Homo sapiens OX=9606 GN=CCT8 PE=1 SV=4,171,m2,P50990-K171-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,408,m2,P68104-K408-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,408,m2,P68104-K408-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,408,m2,P68104-K408-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m3,P0DP23-K116-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m2,P68104-K165-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m3,P0DP23-K116-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m2,P68104-K165-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m3,P68104-K165-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,79,m3,P68104-K79-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,79,m2,P68104-K79-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,273,m2,P68104-K273-m2
+Q9BXG8,Spermatogenic leucine zipper protein 1 OS=Homo sapiens OX=9606 GN=SPZ1 PE=1 SV=2,15,m2,Q9BXG8-K15-m2
+P60709,"Actin, cytoplasmic 1 OS=Homo sapiens OX=9606 GN=ACTB PE=1 SV=1",284,m2,P60709-K284-m2
+P60709,"Actin, cytoplasmic 1 OS=Homo sapiens OX=9606 GN=ACTB PE=1 SV=1",284,m2,P60709-K284-m2
+P50990,T-complex protein 1 subunit theta OS=Homo sapiens OX=9606 GN=CCT8 PE=1 SV=4,181,m2,P50990-K181-m2
+Q9UJS0,Calcium-binding mitochondrial carrier protein Aralar2 OS=Homo sapiens OX=9606 GN=SLC25A13 PE=1 SV=2,453,m1,Q9UJS0-K453-m1
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m1,P68431-K27-m1
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m1,Q71DI3-K27-m1
+Q09666,Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens OX=9606 GN=AHNAK PE=1 SV=2,2865,m2,Q09666-K2865-m2
+Q9NYL9,Tropomodulin-3 OS=Homo sapiens OX=9606 GN=TMOD3 PE=1 SV=1,252,m2,Q9NYL9-K252-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,10,m2,Q16695-K9-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m2,Q16695-K27-m2
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m1,Q16695-K27-m1
+O75970,Multiple PDZ domain protein OS=Homo sapiens OX=9606 GN=MPDZ PE=1 SV=2,1850,m2,O75970-K1850-m2
+Q4G163,F-box only protein 43 OS=Homo sapiens OX=9606 GN=FBXO43 PE=1 SV=3,502,m2,Q4G163-K502-m2
+Q9UMS4,Pre-mRNA-processing factor 19 OS=Homo sapiens OX=9606 GN=PRPF19 PE=1 SV=1,135,m2,Q9UMS4-K135-m2
+Q96G01,Protein bicaudal D homolog 1 OS=Homo sapiens OX=9606 GN=BICD1 PE=1 SV=3,710,m2,Q96G01-K710-m2
+Q9Y5L0,Transportin-3 OS=Homo sapiens OX=9606 GN=TNPO3 PE=1 SV=3,5,m2,Q9Y5L0-K5-m2
+Q6QEF8,Coronin-6 OS=Homo sapiens OX=9606 GN=CORO6 PE=1 SV=2,20,m2,Q6QEF8-K20-m2
+Q8TE73,Dynein axonemal heavy chain 5 OS=Homo sapiens OX=9606 GN=DNAH5 PE=1 SV=3,1328,m2,Q8TE73-K1328-m2
+Q53S33,BolA-like protein 3 OS=Homo sapiens OX=9606 GN=BOLA3 PE=1 SV=1,66,m2,Q53S33-K66-m2
+P21333,Filamin-A OS=Homo sapiens OX=9606 GN=FLNA PE=1 SV=4,2217,m2,P21333-K2217-m2
+Q9H7N4,"Splicing factor, arginine/serine-rich 19 OS=Homo sapiens OX=9606 GN=SCAF1 PE=1 SV=3",810,m2,Q9H7N4-K810-m2
+Q10570,Cleavage and polyadenylation specificity factor subunit 1 OS=Homo sapiens OX=9606 GN=CPSF1 PE=1 SV=2,6,m2,Q10570-K6-m2
+Q13491,Neuronal membrane glycoprotein M6-b OS=Homo sapiens OX=9606 GN=GPM6B PE=1 SV=2,2,m2,Q13491-K2-m2
+P05141,ADP/ATP translocase 2 OS=Homo sapiens OX=9606 GN=SLC25A5 PE=1 SV=7,52,m2,P05141-K52-m2
+Q8WZ42,Titin OS=Homo sapiens OX=9606 GN=TTN PE=1 SV=4,24249,m2,Q8WZ42-K24249-m2
+Q15149,Plectin OS=Homo sapiens OX=9606 GN=PLEC PE=1 SV=3,2068,m2,Q15149-K2068-m2
+O14579,Coatomer subunit epsilon OS=Homo sapiens OX=9606 GN=COPE PE=1 SV=3,42,m2,O14579-K42-m2
+Q9H501,ESF1 homolog OS=Homo sapiens OX=9606 GN=ESF1 PE=1 SV=1,28,m2,Q9H501-K28-m2
+P0DMV9,Heat shock 70 kDa protein 1B OS=Homo sapiens OX=9606 GN=HSPA1B PE=1 SV=1,561,m3,P0DMV9-K561-m3
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m3,P0DP23-K116-m3
+P80723,Brain acid soluble protein 1 OS=Homo sapiens OX=9606 GN=BASP1 PE=1 SV=2,210,m2,P80723-K210-m2
+P08473,Neprilysin OS=Homo sapiens OX=9606 GN=MME PE=1 SV=2,477,m2,P08473-K477-m2
+Q7L5N7,Lysophosphatidylcholine acyltransferase 2 OS=Homo sapiens OX=9606 GN=LPCAT2 PE=1 SV=1,196,m2,Q7L5N7-K196-m2
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m3,P0DP23-K116-m3
+P06576,"ATP synthase subunit beta, mitochondrial OS=Homo sapiens OX=9606 GN=ATP5F1B PE=1 SV=3",188,m3,P06576-K188-m3
+P00338,L-lactate dehydrogenase A chain OS=Homo sapiens OX=9606 GN=LDHA PE=1 SV=2,265,m3,P00338-K265-m3
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m3,P68431-K27-m3
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m3,P68431-K27-m3
+P68431,Histone H3.1 OS=Homo sapiens OX=9606 GN=H3C1 PE=1 SV=2,28,m3,P68431-K27-m3
+Q13495,Mastermind-like domain-containing protein 1 OS=Homo sapiens OX=9606 GN=MAMLD1 PE=1 SV=2,556,m3,Q13495-K556-m3
+Q8NFP9,Neurobeachin OS=Homo sapiens OX=9606 GN=NBEA PE=1 SV=3,1460,m3,Q8NFP9-K1460-m3
+P13639,Elongation factor 2 OS=Homo sapiens OX=9606 GN=EEF2 PE=1 SV=4,366,m3,P13639-K366-m3
+P60608,Endogenous retrovirus group FC1 member 1 Env polyprotein OS=Homo sapiens OX=9606 GN=ERVFC1-1 PE=1 SV=1,117,m3,P60608-K117-m3
+P04406,Glyceraldehyde-3-phosphate dehydrogenase OS=Homo sapiens OX=9606 GN=GAPDH PE=1 SV=3,162,m3,P04406-K162-m3
+Q96L93,Kinesin-like protein KIF16B OS=Homo sapiens OX=9606 GN=KIF16B PE=1 SV=2,653,m3,Q96L93-K653-m3
+Q58FF6,Putative heat shock protein HSP 90-beta 4 OS=Homo sapiens OX=9606 GN=HSP90AB4P PE=5 SV=1,414,m3,Q58FF6-K414-m3
+O75592,E3 ubiquitin-protein ligase MYCBP2 OS=Homo sapiens OX=9606 GN=MYCBP2 PE=1 SV=4,2757,m3,O75592-K2757-m3
+P12235,ADP/ATP translocase 1 OS=Homo sapiens OX=9606 GN=SLC25A4 PE=1 SV=4,52,m3,P12235-K52-m3
+P07197,Neurofilament medium polypeptide OS=Homo sapiens OX=9606 GN=NEFM PE=1 SV=3,495,m3,P07197-K495-m3
+Q9Y4E8,Ubiquitin carboxyl-terminal hydrolase 15 OS=Homo sapiens OX=9606 GN=USP15 PE=1 SV=3,163,m3,Q9Y4E8-K163-m3
+P62805,Histone H4 OS=Homo sapiens OX=9606 GN=H4C1 PE=1 SV=2,21,m3,P62805-K20-m3
+Q96JB1,Dynein axonemal heavy chain 8 OS=Homo sapiens OX=9606 GN=DNAH8 PE=1 SV=2,450,m3,Q96JB1-K450-m3
+P63261,"Actin, cytoplasmic 2 OS=Homo sapiens OX=9606 GN=ACTG1 PE=1 SV=1",284,m3,P63261-K284-m3
+P63167,"Dynein light chain 1, cytoplasmic OS=Homo sapiens OX=9606 GN=DYNLL1 PE=1 SV=1",9,m3,P63167-K9-m3
+O00410,Importin-5 OS=Homo sapiens OX=9606 GN=IPO5 PE=1 SV=4,637,m3,O00410-K637-m3
+P68366,Tubulin alpha-4A chain OS=Homo sapiens OX=9606 GN=TUBA4A PE=1 SV=1,304,m3,P68366-K304-m3
+Q9BVA1,Tubulin beta-2B chain OS=Homo sapiens OX=9606 GN=TUBB2B PE=1 SV=1,122,m3,Q9BVA1-K122-m3
+P29966,Myristoylated alanine-rich C-kinase substrate OS=Homo sapiens OX=9606 GN=MARCKS PE=1 SV=4,87,m3,P29966-K87-m3
+P27797,Calreticulin OS=Homo sapiens OX=9606 GN=CALR PE=1 SV=1,249,m3,P27797-K249-m3
+P09661,U2 small nuclear ribonucleoprotein A' OS=Homo sapiens OX=9606 GN=SNRPA1 PE=1 SV=2,193,m3,P09661-K193-m3
+Q58FF7,Putative heat shock protein HSP 90-beta-3 OS=Homo sapiens OX=9606 GN=HSP90AB3P PE=5 SV=1,378,m3,Q58FF7-K378-m3
+Q58FF7,Putative heat shock protein HSP 90-beta-3 OS=Homo sapiens OX=9606 GN=HSP90AB3P PE=5 SV=1,202,m3,Q58FF7-K202-m3
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m3,Q71DI3-K27-m3
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m3,Q71DI3-K27-m3
+Q71DI3,Histone H3.2 OS=Homo sapiens OX=9606 GN=H3C15 PE=1 SV=3,28,m3,Q71DI3-K27-m3
+P06748,Nucleophosmin OS=Homo sapiens OX=9606 GN=NPM1 PE=1 SV=2,80,m3,P06748-K80-m3
+P14618,Pyruvate kinase PKM OS=Homo sapiens OX=9606 GN=PKM PE=1 SV=4,3,m3,P14618-K3-m3
+P07437,Tubulin beta chain OS=Homo sapiens OX=9606 GN=TUBB PE=1 SV=2,362,m3,P07437-K362-m3
+Q9Y6V0,Protein piccolo OS=Homo sapiens OX=9606 GN=PCLO PE=1 SV=5,2070,m3,Q9Y6V0-K2070-m3
+Q9BQE3,Tubulin alpha-1C chain OS=Homo sapiens OX=9606 GN=TUBA1C PE=1 SV=1,40,m3,Q9BQE3-K40-m3
+P10809,"60 kDa heat shock protein, mitochondrial OS=Homo sapiens OX=9606 GN=HSPD1 PE=1 SV=2",160,m3,P10809-K160-m3
+P06733,Alpha-enolase OS=Homo sapiens OX=9606 GN=ENO1 PE=1 SV=2,162,m3,P06733-K162-m3
+O60346,PH domain leucine-rich repeat-containing protein phosphatase 1 OS=Homo sapiens OX=9606 GN=PHLPP1 PE=1 SV=3,1071,m3,O60346-K1071-m3
+Q13200,26S proteasome non-ATPase regulatory subunit 2 OS=Homo sapiens OX=9606 GN=PSMD2 PE=1 SV=3,8,m3,Q13200-K8-m3
+Q13200,26S proteasome non-ATPase regulatory subunit 2 OS=Homo sapiens OX=9606 GN=PSMD2 PE=1 SV=3,569,m3,Q13200-K569-m3
+P27482,Calmodulin-like protein 3 OS=Homo sapiens OX=9606 GN=CALML3 PE=1 SV=2,14,m3,P27482-K14-m3
+A6QL63,Ankyrin repeat and BTB/POZ domain-containing protein BTBD11 OS=Homo sapiens OX=9606 GN=BTBD11 PE=2 SV=3,558,m3,A6QL63-K558-m3
+P36406,E3 ubiquitin-protein ligase TRIM23 OS=Homo sapiens OX=9606 GN=TRIM23 PE=1 SV=1,317,m3,P36406-K317-m3
+P07858,Cathepsin B OS=Homo sapiens OX=9606 GN=CTSB PE=1 SV=3,245,m3,P07858-K245-m3
+P31150,Rab GDP dissociation inhibitor alpha OS=Homo sapiens OX=9606 GN=GDI1 PE=1 SV=2,253,m3,P31150-K253-m3
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,28,m3,P84243-K27-m3
+P84243,Histone H3.3 OS=Homo sapiens OX=9606 GN=H3-3A PE=1 SV=2,28,m3,P84243-K27-m3
+Q8IWJ2,GRIP and coiled-coil domain-containing protein 2 OS=Homo sapiens OX=9606 GN=GCC2 PE=1 SV=4,588,m3,Q8IWJ2-K588-m3
+Q05639,Elongation factor 1-alpha 2 OS=Homo sapiens OX=9606 GN=EEF1A2 PE=1 SV=1,55,m3,Q05639-K55-m3
+Q05639,Elongation factor 1-alpha 2 OS=Homo sapiens OX=9606 GN=EEF1A2 PE=1 SV=1,79,m3,Q05639-K79-m3
+P04075,Fructose-bisphosphate aldolase A OS=Homo sapiens OX=9606 GN=ALDOA PE=1 SV=2,230,m3,P04075-K230-m3
+P63104,14-3-3 protein zeta/delta OS=Homo sapiens OX=9606 GN=YWHAZ PE=1 SV=1,212,m3,P63104-K212-m3
+P36954,DNA-directed RNA polymerase II subunit RPB9 OS=Homo sapiens OX=9606 GN=POLR2I PE=1 SV=1,57,m3,P36954-K57-m3
+P55072,Transitional endoplasmic reticulum ATPase OS=Homo sapiens OX=9606 GN=VCP PE=1 SV=4,8,m3,P55072-K8-m3
+Q13885,Tubulin beta-2A chain OS=Homo sapiens OX=9606 GN=TUBB2A PE=1 SV=1,122,m3,Q13885-K122-m3
+P07900,Heat shock protein HSP 90-alpha OS=Homo sapiens OX=9606 GN=HSP90AA1 PE=1 SV=5,100,m3,P07900-K100-m3
+Q9HCF6,Transient receptor potential cation channel subfamily M member 3 OS=Homo sapiens OX=9606 GN=TRPM3 PE=2 SV=4,1205,m3,Q9HCF6-K1205-m3
+P61604,"10 kDa heat shock protein, mitochondrial OS=Homo sapiens OX=9606 GN=HSPE1 PE=1 SV=2",56,m3,P61604-K56-m3
+Q9UQ35,Serine/arginine repetitive matrix protein 2 OS=Homo sapiens OX=9606 GN=SRRM2 PE=1 SV=2,161,m3,Q9UQ35-K161-m3
+P53677,AP-3 complex subunit mu-2 OS=Homo sapiens OX=9606 GN=AP3M2 PE=1 SV=1,303,m3,P53677-K303-m3
+P26599,Polypyrimidine tract-binding protein 1 OS=Homo sapiens OX=9606 GN=PTBP1 PE=1 SV=1,84,m3,P26599-K84-m3
+O43504,Ragulator complex protein LAMTOR5 OS=Homo sapiens OX=9606 GN=LAMTOR5 PE=1 SV=1,14,m3,O43504-K14-m3
+O00507,Probable ubiquitin carboxyl-terminal hydrolase FAF-Y OS=Homo sapiens OX=9606 GN=USP9Y PE=2 SV=2,1328,m3,O00507-K1328-m3
+P50990,T-complex protein 1 subunit theta OS=Homo sapiens OX=9606 GN=CCT8 PE=1 SV=4,171,m3,P50990-K171-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,408,m3,P68104-K408-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,408,m3,P68104-K408-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,165,m3,P68104-K165-m3
+P09104,Gamma-enolase OS=Homo sapiens OX=9606 GN=ENO2 PE=1 SV=3,306,m2,P09104-K306-m2
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,180,m3,P68104-K180-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,55,m3,P68104-K55-m3
+P0DP23,Calmodulin-1 OS=Homo sapiens OX=9606 GN=CALM3 PE=1 SV=1,116,m3,P0DP23-K116-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,79,m3,P68104-K79-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,395,m3,P68104-K395-m3
+P07195,L-lactate dehydrogenase B chain OS=Homo sapiens OX=9606 GN=LDHB PE=1 SV=2,7,m3,P07195-K7-m3
+P60709,"Actin, cytoplasmic 1 OS=Homo sapiens OX=9606 GN=ACTB PE=1 SV=1",284,m3,P60709-K284-m3
+P68104,Elongation factor 1-alpha 1 OS=Homo sapiens OX=9606 GN=EEF1A1 PE=1 SV=1,273,m3,P68104-K273-m3
+P11142,Heat shock cognate 71 kDa protein OS=Homo sapiens OX=9606 GN=HSPA8 PE=1 SV=1,561,m3,P11142-K561-m3
+P11142,Heat shock cognate 71 kDa protein OS=Homo sapiens OX=9606 GN=HSPA8 PE=1 SV=1,561,m3,P11142-K561-m3
+Q71U36,Tubulin alpha-1A chain OS=Homo sapiens OX=9606 GN=TUBA1A PE=1 SV=1,40,m3,Q71U36-K40-m3
+Q71U36,Tubulin alpha-1A chain OS=Homo sapiens OX=9606 GN=TUBA1A PE=1 SV=1,304,m3,Q71U36-K304-m3
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m3,Q16695-K27-m3
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m3,Q16695-K27-m3
+Q16695,Histone H3.1t OS=Homo sapiens OX=9606 GN=H3-4 PE=1 SV=3,28,m3,Q16695-K27-m3
+Q9H9S3,Protein transport protein Sec61 subunit alpha isoform 2 OS=Homo sapiens OX=9606 GN=SEC61A2 PE=2 SV=3,10,m3,Q9H9S3-K10-m3
+Q4G163,F-box only protein 43 OS=Homo sapiens OX=9606 GN=FBXO43 PE=1 SV=3,638,m3,Q4G163-K638-m3
+P11766,Alcohol dehydrogenase class-3 OS=Homo sapiens OX=9606 GN=ADH5 PE=1 SV=4,248,m3,P11766-K248-m3
+O43252,Bifunctional 3'-phosphoadenosine 5'-phosphosulfate synthase 1 OS=Homo sapiens OX=9606 GN=PAPSS1 PE=1 SV=2,600,m3,O43252-K600-m3
+P08238,Heat shock protein HSP 90-beta OS=Homo sapiens OX=9606 GN=HSP90AB1 PE=1 SV=4,95,m3,P08238-K95-m3
+P05141,ADP/ATP translocase 2 OS=Homo sapiens OX=9606 GN=SLC25A5 PE=1 SV=7,52,m3,P05141-K52-m3

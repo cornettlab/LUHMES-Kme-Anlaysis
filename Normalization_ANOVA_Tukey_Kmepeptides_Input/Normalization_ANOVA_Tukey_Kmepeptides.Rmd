@@ -1,0 +1,636 @@
+---
+title: "Normalization_ANOVA_Tukey_Kmepeptides"
+output: html_document
+---
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(stringr)
+library(stringi)
+library(GGally)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+```
+
+```{r}
+Chymo_Kme <- read.csv("CHYMO_methylsites_v2_AMMENDED.csv")
+Chymo_proteins <- read.csv("Chymo_proteins_normcounts_ANOVA_Tukey.csv")
+```
+
+
+#Making a df with the normalized abundance values for each bio rep at each time point
+
+#add a unique_Format4
+```{r}
+#FORMATTING
+
+#Add new column with Annotated Sequence -Format3 (Format4, and make each one unique for instances in which the same peptide is detected twice)
+
+Chymo_Kme$Format4 <-  paste(Chymo_Kme$Annotated.Sequence,"-",Chymo_Kme$Format3)
+Chymo_Kme$unique_Format4 <-  make.unique(paste(Chymo_Kme$Annotated.Sequence,"-", Chymo_Kme$Format3))
+```
+
+```{r}
+#Chymo df
+
+Chymo_Kme_df <- Chymo_Kme[,c(2,69,12,39:50,75:77)]
+colnames(Chymo_Kme_df)[2] <- "Accession"
+
+
+colnames(Chymo_Kme_df)[4:15] <- c("D0_1", "D0_2", "D0_3", "D0_4","D2_1", "D2_2", "D2_3", "D2_4","D6_1", "D6_2", "D6_3", "D6_4")
+
+#Remove rows with all NA's from normalized abundances- QUANTIFIED PROTEINS
+
+Chymo_Kme_df <- na.omit(Chymo_Kme_df)
+
+#Add pseudocount (+0.1) to all normalized values (some values are 0)
+
+Chymo_Kme_df[,4:15] <- Chymo_Kme_df[,4:15] + 0.1
+
+```
+
+
+#Normalizing to protein abundance
+
+```{r}
+
+y<- as.vector(Chymo_Kme_df$Accession) #Accessions in Chymo Kme df
+y<- y[!duplicated(y)]
+
+x<- Chymo_proteins[Chymo_proteins$Accession %in% y,] #Accessions in Chymo protein df
+
+```
+
+```{r}
+Chymo_Kme_df_2 <- inner_join(Chymo_Kme_df, x, by = "Accession") #Append protein counts; .x = Kme, .y = protein
+
+#The 50 quantified Chymo Kme sites correspond to 42 unique proteins
+
+
+#So... only 18 of the 42 unique proteins in Chymo Kme are in the chymo protein data set (the other 24 proteins only have 1 peptide corresponding to that protein)...which takes us from 50 Kme sites to 26 Kme sites
+```
+
+```{r}
+#anti-join 
+
+ANTI_proteins <- anti_join(Chymo_Kme_df, Chymo_proteins, by = "Accession") #list of Accessions present in Chymo Kme peptide data set but not in protein set 
+
+```
+
+```{r}
+colnames(Chymo_Kme_df_2)[c(4:15,21:32)] <- c("D0_1_Kme", "D0_2_Kme", "D0_3_Kme", "D0_4_Kme","D2_1_Kme", "D2_2_Kme", "D2_3_Kme", "D2_4_Kme","D6_1_Kme", "D6_2_Kme", "D6_3_Kme", "D6_4_Kme", "D0_1_prot", "D0_2_prot", "D0_3_prot", "D0_4_prot","D2_1_prot", "D2_2_prot", "D2_3_prot", "D2_4_prot","D6_1_prot", "D6_2_prot", "D6_3_prot", "D6_4_prot")
+```
+
+
+```{r}
+#normalizing Kme abundances at each time point rel to protein abundance
+
+Chymo_Kme_df_2$Norm_D0_Rep1 <- Chymo_Kme_df_2$D0_1_Kme/Chymo_Kme_df_2$D0_1_prot
+Chymo_Kme_df_2$Norm_D0_Rep2 <- Chymo_Kme_df_2$D0_2_Kme/Chymo_Kme_df_2$D0_2_prot
+Chymo_Kme_df_2$Norm_D0_Rep3 <- Chymo_Kme_df_2$D0_3_Kme/Chymo_Kme_df_2$D0_3_prot
+Chymo_Kme_df_2$Norm_D0_Rep4 <- Chymo_Kme_df_2$D0_4_Kme/Chymo_Kme_df_2$D0_4_prot
+
+Chymo_Kme_df_2$Norm_D2_Rep1 <- Chymo_Kme_df_2$D2_1_Kme/Chymo_Kme_df_2$D2_1_prot
+Chymo_Kme_df_2$Norm_D2_Rep2 <- Chymo_Kme_df_2$D2_2_Kme/Chymo_Kme_df_2$D2_2_prot
+Chymo_Kme_df_2$Norm_D2_Rep3 <- Chymo_Kme_df_2$D2_3_Kme/Chymo_Kme_df_2$D2_3_prot
+Chymo_Kme_df_2$Norm_D2_Rep4 <- Chymo_Kme_df_2$D2_4_Kme/Chymo_Kme_df_2$D2_4_prot
+
+Chymo_Kme_df_2$Norm_D6_Rep1 <- Chymo_Kme_df_2$D6_1_Kme/Chymo_Kme_df_2$D6_1_prot
+Chymo_Kme_df_2$Norm_D6_Rep2 <- Chymo_Kme_df_2$D6_2_Kme/Chymo_Kme_df_2$D6_2_prot
+Chymo_Kme_df_2$Norm_D6_Rep3 <- Chymo_Kme_df_2$D6_3_Kme/Chymo_Kme_df_2$D6_3_prot
+Chymo_Kme_df_2$Norm_D6_Rep4 <- Chymo_Kme_df_2$D6_4_Kme/Chymo_Kme_df_2$D6_4_prot
+```
+
+
+```{r}
+#Norm Kme df
+
+Chymo_norm_Kme <- Chymo_Kme_df_2
+```
+
+```{r}
+#Add columns with relative FC across different days and different reps 
+
+#Day 2 rel D0 
+
+Chymo_norm_Kme$D2_rel_D0_Rep1 <- Chymo_norm_Kme$Norm_D2_Rep1/Chymo_norm_Kme$Norm_D0_Rep1
+Chymo_norm_Kme$D2_rel_D0_Rep2 <- Chymo_norm_Kme$Norm_D2_Rep2/Chymo_norm_Kme$Norm_D0_Rep2
+Chymo_norm_Kme$D2_rel_D0_Rep3 <- Chymo_norm_Kme$Norm_D2_Rep3/Chymo_norm_Kme$Norm_D0_Rep3
+Chymo_norm_Kme$D2_rel_D0_Rep4 <- Chymo_norm_Kme$Norm_D2_Rep4/Chymo_norm_Kme$Norm_D0_Rep4
+
+#Day 6 rel D0
+
+Chymo_norm_Kme$D6_rel_D0_Rep1 <- Chymo_norm_Kme$Norm_D6_Rep1/Chymo_norm_Kme$Norm_D0_Rep1
+Chymo_norm_Kme$D6_rel_D0_Rep2 <- Chymo_norm_Kme$Norm_D6_Rep2/Chymo_norm_Kme$Norm_D0_Rep2
+Chymo_norm_Kme$D6_rel_D0_Rep3 <- Chymo_norm_Kme$Norm_D6_Rep3/Chymo_norm_Kme$Norm_D0_Rep3
+Chymo_norm_Kme$D6_rel_D0_Rep4 <- Chymo_norm_Kme$Norm_D6_Rep4/Chymo_norm_Kme$Norm_D0_Rep4
+
+#Day 6 rel D2
+
+Chymo_norm_Kme$D6_rel_D2_Rep1 <- Chymo_norm_Kme$Norm_D6_Rep1/Chymo_norm_Kme$Norm_D2_Rep1
+Chymo_norm_Kme$D6_rel_D2_Rep2 <- Chymo_norm_Kme$Norm_D6_Rep2/Chymo_norm_Kme$Norm_D2_Rep2
+Chymo_norm_Kme$D6_rel_D2_Rep3 <- Chymo_norm_Kme$Norm_D6_Rep3/Chymo_norm_Kme$Norm_D2_Rep3
+Chymo_norm_Kme$D6_rel_D2_Rep4 <- Chymo_norm_Kme$Norm_D6_Rep4/Chymo_norm_Kme$Norm_D2_Rep4
+```
+
+
+#ANOVAs and Tukeys
+
+
+```{r set up df}
+#Formatting chymo df
+
+chymo_df_2<- Chymo_norm_Kme[,c(18,57:68)] #unique Format 4 and norm values
+
+chymo_Kme_df_t<- as.data.frame(t(chymo_df_2))
+
+colnames(chymo_Kme_df_t)<- chymo_Kme_df_t[1,]
+chymo_Kme_df_t<- chymo_Kme_df_t[-c(1),]
+
+chymo_Kme_df_t$type<- c("D0","D0","D0","D0","D2","D2","D2","D2","D6","D6","D6","D6")
+chymo_Kme_df_t$type<- gsub("\\_.*","", chymo_Kme_df_t$type)
+
+chymo_Kme_df_t<- chymo_Kme_df_t[,c(27,1:26)] 
+```
+
+
+
+# TUKEY Analysis
+```{r Tukey analysis resulting in a df with all pairwise comparisons}
+#start off by doing anova on first entry in order to initiate the df with the proper column titles
+
+  anova <- aov(chymo_Kme_df_t[,2] ~ type, data = chymo_Kme_df_t)
+  tukey <- TukeyHSD(anova)
+  chymo_Kme_pairwise<- as.data.frame(t(tukey$type[, "p adj"]))
+  rownames(chymo_Kme_pairwise)<- colnames(chymo_Kme_df_t[2])
+
+for (i in 2:ncol(chymo_Kme_df_t)){
+  #Pull gene name from column heading
+  column <- names(chymo_Kme_df_t[i])
+  #Run anova on the column against the type
+  anova <- aov(chymo_Kme_df_t[,i] ~ type, data = chymo_Kme_df_t)
+  #Run the tukey on the anova
+  tukey <- TukeyHSD(anova)
+  #Pull out the p value for every comparison and make it in a dataframe
+  y<- as.data.frame(t(tukey$type[, "p adj"]))
+  #put the rowname as the gene name
+  rownames(y)<- colnames(chymo_Kme_df_t[i])
+  #combine with pre-initiated dataframe
+  chymo_Kme_pairwise<- rbind(chymo_Kme_pairwise,y)
+  #return the df
+}
+```
+
+
+# ANOVA Analysis
+```{r ANOVA Loop}
+#Create a vector of all the anova p values to pull out proteins on which to run Tukey test 
+
+n<- vector()
+anova_run<- apply(chymo_Kme_df_t[,2:ncol(chymo_Kme_df_t)],2, function(a){
+
+x<- aov(a~type, data = chymo_Kme_df_t)
+summary(x)
+y<- summary(x)[[1]][["Pr(>F)"]][[1]]
+n<- append(n,y)
+
+return(n)})
+
+chymo_Kme_df_t_2<- as.data.frame(t(chymo_Kme_df_t))
+
+chymo_Kme_df_t_2<- chymo_Kme_df_t_2[-c(1),]
+
+chymo_Kme_df_t_2$anova_pvalue<- anova_run
+
+```
+
+```{r}
+
+chymo_Kme_df_t_2$padj<- p.adjust(chymo_Kme_df_t_2$anova_pvalue, method = "fdr")
+
+```
+
+```{r}
+#Df with normalized and relative counts, ANOVA, and p.adjusted FDR, and Tukey pairwise comparison
+
+#Make unique format 4 a column
+
+chymo_Kme_df_t_2$unique_Format4 <- row.names(chymo_Kme_df_t_2)
+chymo_Kme_pairwise$unique_Format4 <- row.names(chymo_Kme_pairwise)
+```
+
+```{r}
+#adding norm count anova stats
+Chymo_Kme_normcounts_pairwise <- inner_join(Chymo_norm_Kme, chymo_Kme_df_t_2[,c(13:15)], by = "unique_Format4")
+
+#adding norm count pairwise stats
+Chymo_Kme_normcounts_pairwise<- inner_join(Chymo_Kme_normcounts_pairwise, chymo_Kme_pairwise, by = "unique_Format4")
+
+write.csv(Chymo_Kme_normcounts_pairwise,"Chymo_Kme_normcounts_pairwise.csv", row.names=FALSE)
+```
+
+#Want a df with : protein abundance; protein ANOVA, tukey; peptide; norm peptide; norm pept ANOVA, tukey
+
+```{r}
+
+#subset rel data -> protein counts & stats stats, and norm Kme counts & stats
+Chymo_Protein_Kme_norm_Kme <- Chymo_Kme_normcounts_pairwise[,c(2,3,20,33,21:32,52:56,16:18,57:68, 81:85)]
+
+
+#Add Kme counts and annotated sequence (not norm to protein counts)
+Chymo_Protein_Kme_norm_Kme <- inner_join(Chymo_Protein_Kme_norm_Kme,Chymo_Kme_df[,c(18,1, 4:15)], by = "unique_Format4")
+
+#Add peptide confidence (column 1),other peptide mods (column 3), peptide PSMs (column 8)  by unique_Format4 (col 77)
+
+Chymo_Protein_Kme_norm_Kme <- inner_join(Chymo_Protein_Kme_norm_Kme, Chymo_Kme[,c(77,1,3,8)], by = "unique_Format4")
+
+#reorder df and rename columns
+
+Chymo_Protein_Kme_norm_Kme_2 <- Chymo_Protein_Kme_norm_Kme[,c(1:21, 42, 56:57, 22:24, 55, 43:54, 25:41)]
+```
+
+```{r}
+
+#Protein
+
+colnames(Chymo_Protein_Kme_norm_Kme_2)[5:16] <- c("D0_1_Prot","D0_2_Prot","D0_3_Prot","D0_4_Prot","D2_1_Prot","D2_2_Prot","D2_3_Prot","D2_4_Prot","D6_1_Prot","D6_2_Prot","D6_3_Prot","D6_4_Prot")
+
+colnames(Chymo_Protein_Kme_norm_Kme_2)[17:21] <- c("anova_pvalue_Prot","padj_Prot","D2.D0_Prot","D6.D0_Prot","D6.D2_Prot")
+
+#Kme
+
+colnames(Chymo_Protein_Kme_norm_Kme_2)[29:40] <- c("D0_1_Kme","D0_2_Kme","D0_3_Kme","D0_4_Kme","D2_1_Kme","D2_2_Kme","D2_3_Kme","D2_4_Kme","D6_1_Kme","D6_2_Kme","D6_3_Kme","D6_4_Kme")
+
+#Norm Kme
+
+colnames(Chymo_Protein_Kme_norm_Kme_2)[41:52] <- c("D0_1_Norm_Kme","D0_2_Norm_Kme","D0_3_Norm_Kme","D0_4_Norm_Kme","D2_1_Norm_Kme","D2_2_Norm_Kme","D2_3_Norm_Kme","D2_4_Norm_Kme","D6_1_Norm_Kme","D6_2_Norm_Kme","D6_3_Norm_Kme","D6_4_Norm_Kme")
+
+
+colnames(Chymo_Protein_Kme_norm_Kme_2)[53:57] <- c("anova_pvalue_Norm_Kme","padj_Norm_Kme","D2.D0_Norm_Kme","D6.D0_Norm_Kme","D6.D2_Norm_Kme")
+
+```
+
+```{r}
+#new df with FDR < 0.05 for p. adjusted
+
+Chymo_STAT_Sig_Kme_protein_Kme_normKme <- Chymo_Protein_Kme_norm_Kme_2 %>%
+  filter(padj_Norm_Kme< 0.05)
+
+#4 Kme sites that are differentially abundant padj <0.05
+
+write.csv(Chymo_Protein_Kme_norm_Kme_2,"Chymo_Protein_Kme_norm_Kme_abund_pvalues.csv",row.names=FALSE)
+write.csv(Chymo_STAT_Sig_Kme_protein_Kme_normKme,"Chymo_STAT_Sig_Kme_protein_Kme_normKme.csv",row.names=FALSE)
+```
+
+```{r}
+#All Kme peptides (Detected)
+
+length(unique(Chymo_Kme$U1)) #73
+length(unique(Chymo_Kme$Format3)) #88
+length(unique(Chymo_Kme$Format4)) #90
+length(unique(Chymo_Kme$Annotated.Sequence)) #79
+
+#All QUANT peptides (Quantified)
+
+length(unique(Chymo_Kme_df$Accession)) #42
+length(unique(Chymo_Kme_df$Format3)) #48
+length(unique(Chymo_Kme_df$Format4)) #49
+length(unique(Chymo_Kme_df$Annotated.Sequence)) #45
+
+#QUANT and norm to protein (Quant and normalized)
+
+length(unique(Chymo_Protein_Kme_norm_Kme_2$Accession)) #18
+length(unique(Chymo_Protein_Kme_norm_Kme_2$Format3)) #24
+length(unique(Chymo_Protein_Kme_norm_Kme_2$Format4)) #25
+length(unique(Chymo_Protein_Kme_norm_Kme_2$Annotated.Sequence)) #21
+
+
+#STAT Sig (stat sig)
+
+length(unique(Chymo_STAT_Sig_Kme_protein_Kme_normKme$Accession)) #3
+length(unique(Chymo_STAT_Sig_Kme_protein_Kme_normKme$Format3)) #4
+length(unique(Chymo_STAT_Sig_Kme_protein_Kme_normKme$Format4)) #4
+length(unique(Chymo_STAT_Sig_Kme_protein_Kme_normKme$Annotated.Sequence)) #3
+
+```
+
+
+```{r}
+Trypsin_Kme <- read.csv("Trypsin_methylsites_v2_AMMENDED.csv")
+Trypsin_proteins <- read.csv("Trypsin_proteins_normcounts_ANOVA_Tukey.csv")
+
+#FORMATTING
+
+#Add new columm with Annotated Sequence -Format3 (Format4, and make each one unique for instances in which the same peptide is detected twice)
+
+Trypsin_Kme$Format4 <-  paste(Trypsin_Kme$Annotated.Sequence,"-", Trypsin_Kme$Format3)
+Trypsin_Kme$unique_Format4 <-  make.unique(paste(Trypsin_Kme$Annotated.Sequence,"-", Trypsin_Kme$Format3))
+
+```
+
+
+```{r}
+#Trypsin df
+
+Trypsin_Kme_df <- Trypsin_Kme[,c(2,46,13,16:27,52:54)]
+```
+
+
+```{r}
+colnames(Trypsin_Kme_df)[2] <- "Accession"
+
+colnames(Trypsin_Kme_df)[4:15] <- c("D0_1", "D0_2", "D0_3", "D0_4","D2_1", "D2_2", "D2_3", "D2_4","D6_1", "D6_2", "D6_3", "D6_4")
+
+#Remove rows with all NA's from normalized abundances
+
+Trypsin_Kme_df <- na.omit(Trypsin_Kme_df)
+
+#Add pseudocount (+0.1) to all normalized values (some values are 0)
+
+Trypsin_Kme_df[,4:15] <- Trypsin_Kme_df[,4:15] + 0.1
+
+```
+
+#Normalizing to protein abundance
+
+```{r}
+
+y<- as.vector(Trypsin_Kme_df$Accession) #Unique Accessions in Trypsin Kme df #102
+y<- y[!duplicated(y)]
+
+x<- Trypsin_proteins[Trypsin_proteins$Accession %in% y,] #Accessions in Trypsin protein df also in Trypsin Kme #84
+
+```
+
+
+```{r}
+Trypsin_Kme_df_2 <- inner_join(Trypsin_Kme_df, x, by = "Accession") #Append protein counts; .x = Kme, .y = protein
+
+```
+
+```{r}
+colnames(Trypsin_Kme_df_2)[c(4:15,21:32)] <- c("D0_1_Kme", "D0_2_Kme", "D0_3_Kme", "D0_4_Kme","D2_1_Kme", "D2_2_Kme", "D2_3_Kme", "D2_4_Kme","D6_1_Kme", "D6_2_Kme", "D6_3_Kme", "D6_4_Kme", "D0_1_prot", "D0_2_prot", "D0_3_prot", "D0_4_prot","D2_1_prot", "D2_2_prot", "D2_3_prot", "D2_4_prot","D6_1_prot", "D6_2_prot", "D6_3_prot", "D6_4_prot")
+```
+
+
+```{r}
+#normalizing Kme abundances at each time point rel to protein abundance
+
+Trypsin_Kme_df_2$Norm_D0_Rep1 <- Trypsin_Kme_df_2$D0_1_Kme/Trypsin_Kme_df_2$D0_1_prot
+Trypsin_Kme_df_2$Norm_D0_Rep2 <- Trypsin_Kme_df_2$D0_2_Kme/Trypsin_Kme_df_2$D0_2_prot
+Trypsin_Kme_df_2$Norm_D0_Rep3 <- Trypsin_Kme_df_2$D0_3_Kme/Trypsin_Kme_df_2$D0_3_prot
+Trypsin_Kme_df_2$Norm_D0_Rep4 <- Trypsin_Kme_df_2$D0_4_Kme/Trypsin_Kme_df_2$D0_4_prot
+
+Trypsin_Kme_df_2$Norm_D2_Rep1 <- Trypsin_Kme_df_2$D2_1_Kme/Trypsin_Kme_df_2$D2_1_prot
+Trypsin_Kme_df_2$Norm_D2_Rep2 <- Trypsin_Kme_df_2$D2_2_Kme/Trypsin_Kme_df_2$D2_2_prot
+Trypsin_Kme_df_2$Norm_D2_Rep3 <- Trypsin_Kme_df_2$D2_3_Kme/Trypsin_Kme_df_2$D2_3_prot
+Trypsin_Kme_df_2$Norm_D2_Rep4 <- Trypsin_Kme_df_2$D2_4_Kme/Trypsin_Kme_df_2$D2_4_prot
+
+Trypsin_Kme_df_2$Norm_D6_Rep1 <- Trypsin_Kme_df_2$D6_1_Kme/Trypsin_Kme_df_2$D6_1_prot
+Trypsin_Kme_df_2$Norm_D6_Rep2 <- Trypsin_Kme_df_2$D6_2_Kme/Trypsin_Kme_df_2$D6_2_prot
+Trypsin_Kme_df_2$Norm_D6_Rep3 <- Trypsin_Kme_df_2$D6_3_Kme/Trypsin_Kme_df_2$D6_3_prot
+Trypsin_Kme_df_2$Norm_D6_Rep4 <- Trypsin_Kme_df_2$D6_4_Kme/Trypsin_Kme_df_2$D6_4_prot
+```
+
+
+
+```{r}
+#Norm Kme df
+
+Trypsin_norm_Kme <- Trypsin_Kme_df_2
+
+
+```
+
+
+```{r}
+#Add columns with relative FC across different days and different reps 
+
+#Day 2 rel D0 
+
+Trypsin_norm_Kme$D2_rel_D0_Rep1 <- Trypsin_norm_Kme$Norm_D2_Rep1/Trypsin_norm_Kme$Norm_D0_Rep1
+Trypsin_norm_Kme$D2_rel_D0_Rep2 <- Trypsin_norm_Kme$Norm_D2_Rep2/Trypsin_norm_Kme$Norm_D0_Rep2
+Trypsin_norm_Kme$D2_rel_D0_Rep3 <- Trypsin_norm_Kme$Norm_D2_Rep3/Trypsin_norm_Kme$Norm_D0_Rep3
+Trypsin_norm_Kme$D2_rel_D0_Rep4 <- Trypsin_norm_Kme$Norm_D2_Rep4/Trypsin_norm_Kme$Norm_D0_Rep4
+
+#Day 6 rel D0
+
+Trypsin_norm_Kme$D6_rel_D0_Rep1 <- Trypsin_norm_Kme$Norm_D6_Rep1/Trypsin_norm_Kme$Norm_D0_Rep1
+Trypsin_norm_Kme$D6_rel_D0_Rep2 <- Trypsin_norm_Kme$Norm_D6_Rep2/Trypsin_norm_Kme$Norm_D0_Rep2
+Trypsin_norm_Kme$D6_rel_D0_Rep3 <- Trypsin_norm_Kme$Norm_D6_Rep3/Trypsin_norm_Kme$Norm_D0_Rep3
+Trypsin_norm_Kme$D6_rel_D0_Rep4 <- Trypsin_norm_Kme$Norm_D6_Rep4/Trypsin_norm_Kme$Norm_D0_Rep4
+
+#Day 6 rel D2
+
+Trypsin_norm_Kme$D6_rel_D2_Rep1 <- Trypsin_norm_Kme$Norm_D6_Rep1/Trypsin_norm_Kme$Norm_D2_Rep1
+Trypsin_norm_Kme$D6_rel_D2_Rep2 <- Trypsin_norm_Kme$Norm_D6_Rep2/Trypsin_norm_Kme$Norm_D2_Rep2
+Trypsin_norm_Kme$D6_rel_D2_Rep3 <- Trypsin_norm_Kme$Norm_D6_Rep3/Trypsin_norm_Kme$Norm_D2_Rep3
+Trypsin_norm_Kme$D6_rel_D2_Rep4 <- Trypsin_norm_Kme$Norm_D6_Rep4/Trypsin_norm_Kme$Norm_D2_Rep4
+```
+
+
+
+#ANOVAs and Tukeys Trypsin Kme Sites
+
+```{r set up df}
+Trypsin_Kme_df_2<- Trypsin_norm_Kme[,c(18,57:68)] #unique_Format4 and norm Kme values
+
+Trypsin_Kme_df_t<- as.data.frame(t(Trypsin_Kme_df_2))
+
+
+colnames(Trypsin_Kme_df_t)<- Trypsin_Kme_df_t[1,]
+Trypsin_Kme_df_t<- Trypsin_Kme_df_t[-c(1),]
+```
+
+```{r}
+Trypsin_Kme_df_t$type <- c("D0","D0","D0","D0","D2","D2","D2","D2","D6","D6","D6","D6") #add column with 'type' (Day 0, 2, or 6)
+Trypsin_Kme_df_t$type<- gsub("\\_.*","", Trypsin_Kme_df_t$type)
+```
+
+
+```{r}
+Trypsin_Kme_df_t <- Trypsin_Kme_df_t[,c(121,1:120)]
+```
+
+
+# TUKEY Analysis
+```{r Tukey analysis resulting in a df with all pairwise comparisons}
+#start off by doing anova on first entry in order to initiate the df with the proper column titles
+
+  anova <- aov(Trypsin_Kme_df_t[,2] ~ type, data = Trypsin_Kme_df_t)
+  tukey <- TukeyHSD(anova)
+  Trypsin_Kme_pairwise<- as.data.frame(t(tukey$type[, "p adj"]))
+  rownames(Trypsin_Kme_pairwise)<- colnames(Trypsin_Kme_df_t[2])
+
+for (i in 2:ncol(Trypsin_Kme_df_t)){
+  #Pull gene name from column heading
+  column <- names(Trypsin_Kme_df_t[i])
+  #Run anova on the column against the type
+  anova <- aov(Trypsin_Kme_df_t[,i] ~ type, data = Trypsin_Kme_df_t)
+  #Run the tukey on the anova
+  tukey <- TukeyHSD(anova)
+  #Pull out the p value for every comparison and make it in a dataframe
+  y<- as.data.frame(t(tukey$type[, "p adj"]))
+  #put the rowname as the gene name
+  rownames(y)<- colnames(Trypsin_Kme_df_t[i])
+  #combine with pre-initiated dataframe
+  Trypsin_Kme_pairwise<- rbind(Trypsin_Kme_pairwise,y)
+  #return the df
+}
+```
+
+# ANOVA Analysis
+```{r ANOVA Loop}
+#Create a vector of all the anova p values to pull out proteins on which to run Tukey test 
+
+n<- vector()
+anova_run<- apply(Trypsin_Kme_df_t[,2:ncol(Trypsin_Kme_df_t)],2, function(a){
+
+x<- aov(a~type, data = Trypsin_Kme_df_t)
+summary(x)
+y<- summary(x)[[1]][["Pr(>F)"]][[1]]
+n<- append(n,y)
+
+return(n)})
+
+Trypsin_Kme_df_t_2<- as.data.frame(t(Trypsin_Kme_df_t))
+
+Trypsin_Kme_df_t_2<- Trypsin_Kme_df_t_2[-c(1),]
+
+Trypsin_Kme_df_t_2$anova_pvalue<- anova_run
+
+```
+
+```{r}
+
+Trypsin_Kme_df_t_2$padj<- p.adjust(Trypsin_Kme_df_t_2$anova_pvalue, method = "fdr")
+
+```
+
+
+```{r}
+#Df with normalized and relative counts, ANOVA, and p.adjusted FDR, and Tukey pairwise comparison
+
+
+#Make unique format 4 a column
+
+Trypsin_Kme_df_t_2$unique_Format4 <- row.names(Trypsin_Kme_df_t_2)
+Trypsin_Kme_pairwise$unique_Format4 <- row.names(Trypsin_Kme_pairwise)
+```
+
+
+```{r}
+
+#adding norm count anova stats
+Trypsin_Kme_normcounts_pairwise <- inner_join(Trypsin_norm_Kme, Trypsin_Kme_df_t_2[,c(13:15)], by = "unique_Format4")
+
+#adding norm count pairwise stats
+Trypsin_Kme_normcounts_pairwise<- inner_join(Trypsin_Kme_normcounts_pairwise, Trypsin_Kme_pairwise, by = "unique_Format4")
+
+write.csv(Trypsin_Kme_normcounts_pairwise,"Trypsin_Kme_normcounts_pairwise.csv", row.names=FALSE)
+```
+
+
+#Want a df with : protein abundance; protein ANOVA, tukey; peptide; norm peptide; norm pept ANOVA, tukey
+```{r}
+
+#subset rel data -> protein counts & stats stats, and norm Kme counts & stats
+Trypsin_Protein_Kme_norm_Kme <- Trypsin_Kme_normcounts_pairwise[,c(2,3,20,33,21:32,52:56,16:18,57:68, 81:85)]
+
+#Add Kme counts, # peptide PSMs, and annotated sequence (not norm to protein counts)
+Trypsin_Protein_Kme_norm_Kme <- inner_join(Trypsin_Protein_Kme_norm_Kme,Trypsin_Kme_df[,c(18,1, 4:15)], by = "unique_Format4")
+```
+
+```{r}
+#Add peptide confidence (column 1),other peptide mods (column 3), peptide PSMs (column 9)  
+
+Trypsin_Protein_Kme_norm_Kme <- inner_join(Trypsin_Protein_Kme_norm_Kme, Trypsin_Kme[,c(54,1,3, 9)], by = "unique_Format4")
+```
+
+```{r}
+#reorder df and rename columns
+
+Trypsin_Protein_Kme_norm_Kme_2 <- Trypsin_Protein_Kme_norm_Kme[,c(1:21, 42, 56:57, 22:24, 55, 43:54, 25:41)]
+```
+
+```{r}
+
+#Protein
+
+colnames(Trypsin_Protein_Kme_norm_Kme_2)[5:16] <- c("D0_1_Prot","D0_2_Prot","D0_3_Prot","D0_4_Prot","D2_1_Prot","D2_2_Prot","D2_3_Prot","D2_4_Prot","D6_1_Prot","D6_2_Prot","D6_3_Prot","D6_4_Prot")
+
+colnames(Trypsin_Protein_Kme_norm_Kme_2)[17:21] <- c("anova_pvalue_Prot","padj_Prot","D2.D0_Prot","D6.D0_Prot","D6.D2_Prot")
+
+#Kme
+
+colnames(Trypsin_Protein_Kme_norm_Kme_2)[29:40] <- c("D0_1_Kme","D0_2_Kme","D0_3_Kme","D0_4_Kme","D2_1_Kme","D2_2_Kme","D2_3_Kme","D2_4_Kme","D6_1_Kme","D6_2_Kme","D6_3_Kme","D6_4_Kme")
+
+#Norm Kme
+
+colnames(Trypsin_Protein_Kme_norm_Kme_2)[41:52] <- c("D0_1_Norm_Kme","D0_2_Norm_Kme","D0_3_Norm_Kme","D0_4_Norm_Kme","D2_1_Norm_Kme","D2_2_Norm_Kme","D2_3_Norm_Kme","D2_4_Norm_Kme","D6_1_Norm_Kme","D6_2_Norm_Kme","D6_3_Norm_Kme","D6_4_Norm_Kme")
+
+
+colnames(Trypsin_Protein_Kme_norm_Kme_2)[53:57] <- c("anova_pvalue_Norm_Kme","padj_Norm_Kme","D2.D0_Norm_Kme","D6.D0_Norm_Kme","D6.D2_Norm_Kme")
+
+```
+
+```{r}
+#new df with FDR < 0.05 for p. adjusted
+
+Trypsin_STAT_Sig_Kme_protein_Kme_normKme <- Trypsin_Protein_Kme_norm_Kme_2 %>%
+  filter(padj_Norm_Kme< 0.05)
+```
+
+```{r}
+write.csv(Trypsin_Protein_Kme_norm_Kme_2,"Trypsin_Protein_Kme_norm_Kme_abund_pvalues.csv",row.names=FALSE)
+
+write.csv(Trypsin_STAT_Sig_Kme_protein_Kme_normKme,"Trypsin_STAT_Sig_Kme_protein_Kme_normKme.csv",row.names=FALSE)
+```
+
+
+```{r}
+#All Kme peptides (Detected)
+
+length(unique(Trypsin_Kme$U1)) #155
+length(unique(Trypsin_Kme$Format3)) #191
+length(unique(Trypsin_Kme$Format4)) #203
+length(unique(Trypsin_Kme$Annotated.Sequence)) #178
+
+
+#All QUANT peptides (Quantified)
+
+length(unique(Trypsin_Kme_df$Accession)) #102
+length(unique(Trypsin_Kme_df$Format3)) #128
+length(unique(Trypsin_Kme_df$Format4)) #136
+length(unique(Trypsin_Kme_df$Annotated.Sequence)) #121
+
+
+#QUANT and norm to protein (Quant and normalized)
+
+length(unique(Trypsin_Protein_Kme_norm_Kme_2$Accession)) #84
+length(unique(Trypsin_Protein_Kme_norm_Kme_2$Format3)) #108
+length(unique(Trypsin_Protein_Kme_norm_Kme_2$Format4)) #116
+length(unique(Trypsin_Protein_Kme_norm_Kme_2$Annotated.Sequence)) #103
+
+#STAT Sig (stat sig)
+
+length(unique(Trypsin_STAT_Sig_Kme_protein_Kme_normKme$Accession)) #54
+length(unique(Trypsin_STAT_Sig_Kme_protein_Kme_normKme$Format3)) #70
+length(unique(Trypsin_STAT_Sig_Kme_protein_Kme_normKme$Format4)) #74
+length(unique(Trypsin_STAT_Sig_Kme_protein_Kme_normKme$Annotated.Sequence)) #65
+
+```
+
+

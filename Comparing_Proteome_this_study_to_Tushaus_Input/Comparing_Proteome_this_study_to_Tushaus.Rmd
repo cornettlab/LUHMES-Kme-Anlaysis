@@ -1,0 +1,237 @@
+---
+title: "Comparing_ProteomeDatatoTushaus"
+output: html_document
+
+---
+
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+
+library(dplyr)
+library(stringr)
+library(ggplot2)
+library(ggvenn)
+library(ggVennDiagram)
+library(GGally)
+
+```
+
+
+#Loading data
+```{r}
+Tushaus_proteome <- read.csv("Tushaus_undif_vs_dif_LUHMES.csv") #publicly available data set from PMID: 32951307; data from Table S1 "pmic13345-sup-0001-tables1.xlsx", specifically Tab B "diLUHMES vs unLUHMES" 
+
+Trypsin_proteome <- read.csv("Trypsin_protein_pairwise_rel_Expression.csv")
+
+Chymo_proteome <- read.csv("Chymo_protein_pairwise_rel_Expression.csv")
+
+#combining trypsin and chymo proteome data sets
+
+Trypsin_and_Chymo_Proteome <- rbind(Trypsin_proteome,Chymo_proteome)
+
+Trypsin_and_Chymo_unique_proteins <- Trypsin_and_Chymo_Proteome[!duplicated(Trypsin_and_Chymo_Proteome$Accession),] #5568
+```
+
+#Formatting data
+```{r}
+#note: 107 proteins in the Tushaus data have more than 1 major protein accession listed - ranging from 2 to 5 accession IDs
+#take first accession so we can compare data sets (our data set only has 1 accession- we used the first from the list of major protein accession)
+
+#make column 'Accession' with only 1 uniprot ID
+
+#library(stringr)
+
+Acc <- str_split_fixed(Tushaus_proteome$Majority.protein.IDs, ";", 5)
+
+Tushaus_proteome$Accession <- c(Acc[,1])
+```
+
+#Venn Diagram of proteins quantified in this study and Tushaus et al
+#Figure S5A
+```{r}
+#Venn Diagram for trypsin and chymo proteins combined vs Tushaus 
+
+#library(ggvenn)
+#library(ggVennDiagram)
+
+x <- list(Tushaus_2021 = Tushaus_proteome$Accession, Hanquier_2025 = Trypsin_and_Chymo_unique_proteins$Accession) 
+
+ggvenn(x, columns = c("Tushaus_2021", "Hanquier_2025"),
+              fill_color = c("darkblue", "white"), auto_scale=TRUE, stroke_size=0.75)
+
+ggsave("Tushaus_Hanquier_Proteome_VenDiagram.svg", device= "svg", bg="transparent", height = 3 , width = 10)
+```
+
+
+
+#compare log2FC Diff Day 6 vs D0 in our data sets and in Tushaus
+
+```{r}
+
+#make new column with log2AvFC for Tushaus data
+
+Tushaus_proteome$AV_log2_D6relD0 <- log2(Tushaus_proteome$Fold.change.difLUHMES.vs.unLUHMES)
+
+```
+
+```{r}
+#make a new column with Av log2FC all bio reps from trypsin data set on Day 6 vs Day 0 (to compare to the log2FC D6 vs D0 from Tushaus)
+
+#Make new columns with log2FC for bio reps on D6relD0
+
+Trypsin_proteome$log2_D6relD0_Rep1 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep1)
+Trypsin_proteome$log2_D6relD0_Rep2 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep2)
+Trypsin_proteome$log2_D6relD0_Rep3 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep3)
+Trypsin_proteome$log2_D6relD0_Rep4 <- log2(Trypsin_proteome$FC_D6_rel_D0_Rep4)
+
+#average of log2FC D6 rel D0 
+Trypsin_proteome$AV_log2_D6relD0 <- rowMeans(Trypsin_proteome[,44:47])
+```
+
+```{r}
+#Make new df of inner join between Trypsin and Tushaus dfs (only Accession and Av log2FC data for correlation analysis)
+#library(dplyr)
+Trypsin_Tushaus <- inner_join(Trypsin_proteome[,c("Accession","AV_log2_D6relD0")], Tushaus_proteome[,c("Accession","AV_log2_D6relD0")], by = "Accession")
+```
+
+#Figure S5B
+```{r linear model across biological replicates}
+
+vector_Trypsin_Tushaus <- Trypsin_Tushaus[,2:3]
+
+#Comparing average log2FC D6 vs D0 between our data (Trypsin) and Tushaus data
+
+#library(ggplot2)
+#library(GGally)
+a<-ggpairs(vector_Trypsin_Tushaus,
+        title = "Protein Abundance (n = 4462 proteins) Hanquier et al.(Trypsin) and Tushaus et al.",
+        xlab = "log2 Protein Abundance Diff D6 rel. D0",
+        ylab = "log2 Protein Abundance Diff D6 rel. D0",
+        columnLabels = c("Hanquier_Trypsin","Tushaus"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+a
+
+
+ggsave("GGpairs_linear_modeling_Day6relD0_Trypsin_vs_Tushaus.svg", a, device = "svg", height = 5, width = 7)
+```
+
+
+```{r}
+#make a new column with Av log2FC all bio reps from chymo data set on Day 6 vs Day 0 (to compare to the log2FC D6 vs D0 from Tushaus)
+
+#Make new columns with log2FC for bio reps on D6relD0
+
+Chymo_proteome$log2_D6relD0_Rep1 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep1)
+Chymo_proteome$log2_D6relD0_Rep2 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep2)
+Chymo_proteome$log2_D6relD0_Rep3 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep3)
+Chymo_proteome$log2_D6relD0_Rep4 <- log2(Chymo_proteome$FC_D6_rel_D0_Rep4)
+
+Chymo_proteome$AV_log2_D6relD0 <- rowMeans(Chymo_proteome[,44:47])
+```
+
+```{r}
+#Make new df of inner join between Chymo and Tushaus dfs (only Accession and Av log2FC data for correlation analysis)
+
+Chymo_Tushaus <- inner_join(Chymo_proteome[,c("Accession","AV_log2_D6relD0")], Tushaus_proteome[,c("Accession","AV_log2_D6relD0")], by = "Accession")
+
+#df for proteins shared between all 3 data sets
+#2551
+
+Trypsin_Chymo_Tushaus <- inner_join(Trypsin_Tushaus[,1:2], Chymo_Tushaus, by = "Accession")
+```
+
+#Figure S5C
+```{r linear model across biological replicates}
+
+vector_Trypsin_Chymo_Tushaus <- Trypsin_Chymo_Tushaus[,2:4]
+
+#Comparing average log2FC D6 vs D0 between our data (Trypsin & Chymo) and Tushaus data
+
+library(ggplot2)
+a<-ggpairs(vector_Trypsin_Chymo_Tushaus,
+        title = "Protein Abundance (n = 2551 proteins) Hanquier et al. and Tushaus et al.",
+        xlab = "log2 Protein Abundance Diff D6 rel. D0",
+        ylab = "log2 Protein Abundance Diff D6 rel. D0",
+        columnLabels = c("Hanquier_Trypsin", "Hanquier_Chymo", "Tushaus"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+a
+
+
+ggsave("GGpairs_linear_modeling_Day6relD0_Hanquier_vs_Tushaus.svg", a, device = "svg", height = 5, width = 7)
+```
+
+
+#Correlation of abundance of KMTs/KDMs quantified in our trypsin data set and the Tushaus data set
+
+#Subsetting KMTs/KDMs
+```{r}
+
+#import data of all KMTs/KDMs in our known list
+
+KMTs <- read.csv("KMTs(65)_Uniprot_Ensembl_Entrez_HGNC.csv")
+
+KDMs <- read.csv("KDMs(26)_Uniprot_Ensembl_Entrez_HGNC.csv")
+
+#Remove white spaces IMPORTANT!
+KMTs <- as.data.frame(apply(KMTs,2,function(x)gsub('\\s+', '',x)))
+KDMs <- as.data.frame(apply(KDMs,2,function(x)gsub('\\s+', '',x)))
+
+KMTs$Enzyme <- c("KMT")
+KDMs$Enzyme <- c("KDM")
+
+#combine KMT and KDM dfs
+
+KMTs_and_KDMs <- rbind(KMTs,KDMs)
+```
+
+```{r}
+#KMTs/KDMs in Trypsin data set
+
+Trypsin_KMTs_KDMs <- inner_join(KMTs_and_KDMs, Trypsin_proteome, by = "Accession") #38 total (22 KMTs and 16 KDMs)
+
+
+#KMTs/KDMs in Tushaus data set
+
+Tushaus_KMTs_KDMs <- inner_join(KMTs_and_KDMs, Tushaus_proteome, by = "Accession") #21 (13 KMTs and 8 KDMs); note: all of the KMTs/KDMs quant in Tushaus dataset also quant in Trypsin dataset
+
+#KMTs/KDMs quantified in both Trypsin and Tushaus 
+
+KMTs_KDMs_Trypsin_Tushaus <- inner_join(Trypsin_KMTs_KDMs, Tushaus_KMTs_KDMs, by = "Accession") #21
+
+```
+
+#Correlation abundance analysis between KMTs and KDMs quantified in Typsin data set this study and Tushaus data set
+#Figure S8
+```{r linear model across biological replicates}
+
+vector_Trypsin_Tushaus_KMTs_KDMs <- KMTs_KDMs_Trypsin_Tushaus [,c(53,86)]
+
+#Comparing average log2FC D6 vs D0 between our data (Trypsin) and Tushaus data for KMTs/KDMs
+
+library(ggplot2)
+a<-ggpairs(vector_Trypsin_Tushaus_KMTs_KDMs,
+        title = "KMT/KDM Abundance (n = 21 proteins) Hanquier et al.(Trypsin) and Tushaus et al.",
+        xlab = "log2 Protein Abundance Diff D6 rel. D0",
+        ylab = "log2 Protein Abundance Diff D6 rel. D0",
+        columnLabels = c("Hanquier_Trypsin", "Tushaus"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+a
+
+
+ggsave("GGpairs_KMTs_KDMs_Day6relD0_Trypsin_vs_Tushaus.svg", a, device = "svg", height = 5, width = 8)
+```
+

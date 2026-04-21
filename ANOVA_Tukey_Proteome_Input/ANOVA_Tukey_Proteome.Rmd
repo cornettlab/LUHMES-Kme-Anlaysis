@@ -1,0 +1,363 @@
+---
+title: "ANOVA_Tukey_Proteome"
+output: html_document
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(GGally)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(pheatmap)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+```
+
+```{r}
+chymo_proteins_df<-  read.csv("Chymo_proteins_df_av_norm_abun_FCrelD0.csv")
+colnames(chymo_proteins_df)[13] <- "D6_2"
+
+Trypsin_proteins_df<-  read.csv("Trypsin_proteins_df_av_norm_abun_FCrelD0.csv")
+colnames(Trypsin_proteins_df)[13] <- "D6_2"
+```
+
+#ANOVAs and Tukeys
+
+```{r set up df}
+
+#Formatting chymo df
+
+chymo_df_2<- na.omit(chymo_proteins_df)
+chymo_df_2<- chymo_df_2[,c(1,4:15)] #Accession and norm values
+
+
+chymo_df_t<- as.data.frame(t(chymo_df_2))
+
+
+colnames(chymo_df_t)<- chymo_df_t[1,]
+chymo_df_t<- chymo_df_t[-c(1),]
+
+chymo_df_t$type<- rownames(chymo_df_t)
+
+chymo_df_t<- chymo_df_t[,c(2756,1:2755)]
+
+chymo_df_t$type<- gsub("\\_.*","", chymo_df_t$type)
+
+```
+
+```{r set up df}
+
+#Formatting trypsin df
+
+Trypsin_proteins_df<- na.omit(Trypsin_proteins_df)
+
+Trypsin_df_2<- na.omit(Trypsin_proteins_df)
+
+Trypsin_df_2<- Trypsin_df_2[,c(1,4:15)] #Accession and norm values
+
+
+Trypsin_df_t<- as.data.frame(t(Trypsin_df_2))
+
+
+colnames(Trypsin_df_t)<- Trypsin_df_t[1,]
+Trypsin_df_t<- Trypsin_df_t[-c(1),]
+
+Trypsin_df_t$type<- rownames(Trypsin_df_t)
+
+Trypsin_df_t<- Trypsin_df_t[,c(5429,1:5428)] #last column ('type') first, then 1 through rest
+
+Trypsin_df_t$type<- gsub("\\_.*","", Trypsin_df_t$type)
+
+```
+
+# TUKEY Analysis
+```{r Tukey analysis resulting in a df with all pairwise comparisons}
+#start off by doing anova on first entry in order to initiate the df with the proper column titles
+
+  anova <- aov(chymo_df_t[,2] ~ type, data = chymo_df_t)
+  tukey <- TukeyHSD(anova)
+  chymo_prot_pairwise<- as.data.frame(t(tukey$type[, "p adj"]))
+  rownames(chymo_prot_pairwise)<- colnames(chymo_df_t[2])
+
+for (i in 2:ncol(chymo_df_t)){
+  #Pull gene name from column heading
+  column <- names(chymo_df_t[i])
+  #Run anova on the column against the type
+  anova <- aov(chymo_df_t[,i] ~ type, data = chymo_df_t)
+  #Run the tukey on the anova
+  tukey <- TukeyHSD(anova)
+  #Pull out the p value for every comparison and make it in a data frame
+  y<- as.data.frame(t(tukey$type[, "p adj"]))
+  #put the row name as the gene name
+  rownames(y)<- colnames(chymo_df_t[i])
+  #combine with pre-initiated data frame
+  chymo_prot_pairwise<- rbind(chymo_prot_pairwise,y)
+  #return the df
+}
+```
+
+
+# TUKEY Analysis
+```{r Tukey analysis resulting in a df with all pairwise comparisons}
+#start off by doing anova on first entry in order to initiate the df with the proper column titles
+
+  anova <- aov(Trypsin_df_t[,2] ~ type, data = Trypsin_df_t)
+  tukey <- TukeyHSD(anova)
+  Trypsin_prot_pairwise<- as.data.frame(t(tukey$type[, "p adj"]))
+  rownames(Trypsin_prot_pairwise)<- colnames(Trypsin_df_t[2])
+
+for (i in 2:ncol(Trypsin_df_t)){
+  #Pull gene name from column heading
+  column <- names(Trypsin_df_t[i])
+  #Run anova on the column against the type
+  anova <- aov(Trypsin_df_t[,i] ~ type, data = Trypsin_df_t)
+  #Run the tukey on the anova
+  tukey <- TukeyHSD(anova)
+  #Pull out the p value for every comparison and make it in a data frame
+  y<- as.data.frame(t(tukey$type[, "p adj"]))
+  #put the row name as the gene name
+  rownames(y)<- colnames(Trypsin_df_t[i])
+  #combine with pre-initiated data frame
+  Trypsin_prot_pairwise<- rbind(Trypsin_prot_pairwise,y)
+  #return the df
+}
+```
+
+
+# ANOVA Analysis
+```{r ANOVA Loop}
+#Create a vector of all the anova p values to pull out proteins on which to run Tukey test 
+
+n<- vector()
+anova_run<- apply(chymo_df_t[,2:ncol(chymo_df_t)],2, function(a){
+
+x<- aov(a~type, data = chymo_df_t)
+summary(x)
+y<- summary(x)[[1]][["Pr(>F)"]][[1]]
+n<- append(n,y)
+
+return(n)})
+
+chymo_df_t_2<- as.data.frame(t(chymo_df_t))
+
+chymo_df_t_2<- chymo_df_t_2[-c(1),]
+
+chymo_df_t_2$anova_pvalue<- anova_run
+
+```
+
+```{r}
+
+chymo_df_t_2$padj<- p.adjust(chymo_df_t_2$anova_pvalue, method = "fdr")
+
+```
+
+
+# ANOVA Analysis
+```{r ANOVA Loop}
+#Create a vector of all the anova p values to pull out proteins on which to run Tukey test
+
+n<- vector()
+anova_run<- apply(Trypsin_df_t[,2:ncol(Trypsin_df_t)],2, function(a){
+
+x<- aov(a~type, data = Trypsin_df_t)
+summary(x)
+y<- summary(x)[[1]][["Pr(>F)"]][[1]]
+n<- append(n,y)
+
+return(n)})
+
+Trypsin_df_t_2<- as.data.frame(t(Trypsin_df_t))
+
+Trypsin_df_t_2<- Trypsin_df_t_2[-c(1),]
+
+Trypsin_df_t_2$anova_pvalue<- anova_run
+
+```
+
+```{r}
+
+Trypsin_df_t_2$padj<- p.adjust(Trypsin_df_t_2$anova_pvalue, method = "fdr")
+
+```
+
+
+# Creating df with FC's against each other and adding in p values and FDR adjust p values
+
+```{r}
+#Mean values for all, as well as D2/D6, D6/D2, and D6/D2 for each rep, and averages
+
+#chymo_proteins_df and Trypsin_proteins_df
+
+
+chymo_proteins_df$FC_D6relD2 <- chymo_proteins_df$Day6_Av/chymo_proteins_df$Day2_Av
+
+chymo_proteins_df$FC_D2_rel_D0_Rep1 <- chymo_proteins_df$D2_1/chymo_proteins_df$D0_1
+chymo_proteins_df$FC_D2_rel_D0_Rep2 <- chymo_proteins_df$D2_2/chymo_proteins_df$D0_2
+chymo_proteins_df$FC_D2_rel_D0_Rep3 <- chymo_proteins_df$D2_3/chymo_proteins_df$D0_3
+chymo_proteins_df$FC_D2_rel_D0_Rep4 <- chymo_proteins_df$D2_4/chymo_proteins_df$D0_4
+
+chymo_proteins_df$FC_D6_rel_D0_Rep1 <- chymo_proteins_df$D6_1/chymo_proteins_df$D0_1
+chymo_proteins_df$FC_D6_rel_D0_Rep2 <- chymo_proteins_df$D6_2/chymo_proteins_df$D0_2
+chymo_proteins_df$FC_D6_rel_D0_Rep3 <- chymo_proteins_df$D6_3/chymo_proteins_df$D0_3
+chymo_proteins_df$FC_D6_rel_D0_Rep4 <- chymo_proteins_df$D6_4/chymo_proteins_df$D0_4
+
+chymo_proteins_df$FC_D6_rel_D2_Rep1 <- chymo_proteins_df$D6_1/chymo_proteins_df$D2_1
+chymo_proteins_df$FC_D6_rel_D2_Rep2 <- chymo_proteins_df$D6_2/chymo_proteins_df$D2_2
+chymo_proteins_df$FC_D6_rel_D2_Rep3 <- chymo_proteins_df$D6_3/chymo_proteins_df$D2_3
+chymo_proteins_df$FC_D6_rel_D2_Rep4 <- chymo_proteins_df$D6_4/chymo_proteins_df$D2_4
+
+
+```
+
+```{r}
+#Mean values for all, as well as D2/D6, D6/D2, and D6/D2 for each rep, and averages
+
+#chymo_proteins_df and Trypsin_proteins_df
+
+
+Trypsin_proteins_df$FC_D6relD2 <- Trypsin_proteins_df$Day6_Av/Trypsin_proteins_df$Day2_Av
+
+Trypsin_proteins_df$FC_D2_rel_D0_Rep1 <- Trypsin_proteins_df$D2_1/Trypsin_proteins_df$D0_1
+Trypsin_proteins_df$FC_D2_rel_D0_Rep2 <- Trypsin_proteins_df$D2_2/Trypsin_proteins_df$D0_2
+Trypsin_proteins_df$FC_D2_rel_D0_Rep3 <- Trypsin_proteins_df$D2_3/Trypsin_proteins_df$D0_3
+Trypsin_proteins_df$FC_D2_rel_D0_Rep4 <- Trypsin_proteins_df$D2_4/Trypsin_proteins_df$D0_4
+
+Trypsin_proteins_df$FC_D6_rel_D0_Rep1 <- Trypsin_proteins_df$D6_1/Trypsin_proteins_df$D0_1
+Trypsin_proteins_df$FC_D6_rel_D0_Rep2 <- Trypsin_proteins_df$D6_2/Trypsin_proteins_df$D0_2
+Trypsin_proteins_df$FC_D6_rel_D0_Rep3 <- Trypsin_proteins_df$D6_3/Trypsin_proteins_df$D0_3
+Trypsin_proteins_df$FC_D6_rel_D0_Rep4 <- Trypsin_proteins_df$D6_4/Trypsin_proteins_df$D0_4
+
+Trypsin_proteins_df$FC_D6_rel_D2_Rep1 <- Trypsin_proteins_df$D6_1/Trypsin_proteins_df$D2_1
+Trypsin_proteins_df$FC_D6_rel_D2_Rep2 <- Trypsin_proteins_df$D6_2/Trypsin_proteins_df$D2_2
+Trypsin_proteins_df$FC_D6_rel_D2_Rep3 <- Trypsin_proteins_df$D6_3/Trypsin_proteins_df$D2_3
+Trypsin_proteins_df$FC_D6_rel_D2_Rep4 <- Trypsin_proteins_df$D6_4/Trypsin_proteins_df$D2_4
+
+
+```
+
+```{r}
+#Add ANOVA p-value, adjusted p-value, and pairwise p-values to df
+
+#Chymo 
+
+chymo_df_t_2$Accession <- row.names(chymo_df_t_2)
+chymo_proteins_df_2 <- inner_join(chymo_proteins_df,chymo_df_t_2[,c(13:15)], by = "Accession")
+
+#Trypsin
+
+Trypsin_df_t_2$Accession <- row.names(Trypsin_df_t_2)
+Trypsin_proteins_df_2 <- inner_join(Trypsin_proteins_df,Trypsin_df_t_2[,c(13:15)], by = "Accession")
+
+```
+
+
+```{r}
+chymo_prot_pairwise$Accession <- row.names(chymo_prot_pairwise)
+chymo_proteins_df_3 <- inner_join(chymo_proteins_df_2, chymo_prot_pairwise, by = "Accession")
+```
+
+```{r}
+Trypsin_prot_pairwise$Accession <- row.names(Trypsin_prot_pairwise)
+Trypsin_proteins_df_3 <- inner_join(Trypsin_proteins_df_2, Trypsin_prot_pairwise, by = "Accession")
+```
+
+```{r writing df}
+
+write.csv(chymo_proteins_df_3 , "Chymo_proteins_normcounts_ANOVA_Tukey.csv", row.names = FALSE)
+write.csv(Trypsin_proteins_df_3 , "Trypsin_proteins_normcounts_ANOVA_Tukey.csv",row.names = FALSE)
+
+```
+
+```{r writing df}
+
+Chymo_proteins_normcounts_ANOVA_Tukey <- read.csv("Chymo_proteins_normcounts_ANOVA_Tukey.csv")
+Trypsin_proteins_normcounts_ANOVA_Tukey <- read.csv("Trypsin_proteins_normcounts_ANOVA_Tukey.csv")
+
+```
+
+
+```{r}
+
+#Characterizing relative expression as 'Up' or 'Down'
+#FC_D2relD0
+#FC_D6relD0
+#FC_D6relD2
+
+
+#Chymo
+
+#D2 rel D0
+
+Chymo_proteins_normcounts_ANOVA_Tukey <- Chymo_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D2_rel_D0 = case_when(FC_D2relD0 > 1 & `D2.D0`  < 0.05 ~ "Up_D2_rel_D0", FC_D2relD0 < 1 & `D2.D0` < 0.05 ~"Down_D2_rel_D0",TRUE ~ "ns" )) 
+
+#D6 rel D0
+
+Chymo_proteins_normcounts_ANOVA_Tukey <- Chymo_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D6_rel_D0 = case_when(FC_D6relD0 > 1 & `D6.D0`  < 0.05 ~ "Up_D6_rel_D0", FC_D6relD0 < 1 & `D6.D0` < 0.05 ~"Down_D6_rel_D0",TRUE ~ "ns" )) 
+                                
+#D6 rel D2
+
+Chymo_proteins_normcounts_ANOVA_Tukey <- Chymo_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D6_rel_D2 = case_when(FC_D6relD2 > 1 & `D6.D2`  < 0.05 ~ "Up_D6_rel_D2", FC_D6relD2 < 1 & `D6.D2` < 0.05 ~"Down_D6_rel_D2",TRUE ~ "ns" )) 
+
+#Days 2 and 6 rel Day 0
+
+Chymo_proteins_normcounts_ANOVA_Tukey <- Chymo_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_Days2and6_rel_D0 = case_when(Exp_D2_rel_D0 == "Up_D2_rel_D0" & Exp_D6_rel_D0  == "Up_D6_rel_D0" ~ "Up_Days2and6_rel_D0", Exp_D2_rel_D0 == "Down_D2_rel_D0" & Exp_D6_rel_D0  == "Down_D6_rel_D0" ~ "Down_Days2and6_rel_D0", TRUE ~ "ns" ))
+
+```
+
+```{r}
+
+#Characterizing relative expression as 'Up' or 'Down'
+#FC_D2relD0
+#FC_D6relD0
+#FC_D6relD2
+
+
+#Trypsin
+
+#D2 rel D0
+
+Trypsin_proteins_normcounts_ANOVA_Tukey <- Trypsin_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D2_rel_D0 = case_when(FC_D2relD0 > 1 & `D2.D0`  < 0.05 ~ "Up_D2_rel_D0", FC_D2relD0 < 1 & `D2.D0` < 0.05 ~"Down_D2_rel_D0",TRUE ~ "ns" )) 
+
+#D6 rel D0
+
+Trypsin_proteins_normcounts_ANOVA_Tukey <- Trypsin_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D6_rel_D0 = case_when(FC_D6relD0 > 1 & `D6.D0`  < 0.05 ~ "Up_D6_rel_D0", FC_D6relD0 < 1 & `D6.D0` < 0.05 ~"Down_D6_rel_D0",TRUE ~ "ns" )) 
+                                
+#D6 rel D2
+
+Trypsin_proteins_normcounts_ANOVA_Tukey <- Trypsin_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_D6_rel_D2 = case_when(FC_D6relD2 > 1 & `D6.D2`  < 0.05 ~ "Up_D6_rel_D2", FC_D6relD2 < 1 & `D6.D2` < 0.05 ~"Down_D6_rel_D2",TRUE ~ "ns" )) 
+
+#Days 2 and 6 rel Day 0
+
+Trypsin_proteins_normcounts_ANOVA_Tukey <- Trypsin_proteins_normcounts_ANOVA_Tukey %>%
+  mutate(Exp_Days2and6_rel_D0 = case_when(Exp_D2_rel_D0 == "Up_D2_rel_D0" & Exp_D6_rel_D0  == "Up_D6_rel_D0" ~ "Up_Days2and6_rel_D0", Exp_D2_rel_D0 == "Down_D2_rel_D0" & Exp_D6_rel_D0  == "Down_D6_rel_D0" ~ "Down_Days2and6_rel_D0", TRUE ~ "ns" ))
+
+```
+
+```{r}
+
+write.csv(Chymo_proteins_normcounts_ANOVA_Tukey, "Chymo_protein_pairwise_rel_Expression.csv", row.names=FALSE) 
+write.csv(Trypsin_proteins_normcounts_ANOVA_Tukey, "Trypsin_protein_pairwise_rel_Expression.csv", row.names=FALSE) 
+
+```
+
+
+

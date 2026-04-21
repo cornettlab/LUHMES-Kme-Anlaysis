@@ -1,0 +1,650 @@
+---
+title: "Trypsin_Chymo_Proteome_Correlation"
+output: html_document
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(GGally)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(pheatmap)
+library(ggforce)
+library(farver)
+library(dplyr)
+library(rcartocolor)
+library(RColorBrewer)
+```
+
+#Trypsin Data Set
+```{r opening up the files and setting up the file}
+
+#Protein abundances file from Proteome Discover
+
+Trypsin_proteins<-  read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_Trypsin_Proteins.csv")
+
+```
+
+#Detected proteins: FDR = high; >1 unique peptide; no contaminants (okay if no quant value given); 5516 proteins
+
+```{r filtering proteins by FDR, unique peptides, and removing contaminants}
+#Filter for proteins with high FDR
+
+#Day 0 channels (Bio reps 1-4): 128C, 129N, 129C, 130N
+#Day 2 channels (Bio reps 1-4): 130C, 131N, 131C, 132N
+#Day 6 channels (Bio reps 1-4): 132C, 133N, 133C, 134N
+
+Trypsin_proteins<- Trypsin_proteins %>%
+  filter(Protein.FDR.Confidence..Combined =="High")
+
+#Filter for proteins with more than 1 unique peptide
+
+Trypsin_proteins<-Trypsin_proteins%>%
+  filter(X..Unique.Peptides >1)
+
+#Filter out contaminants
+
+Trypsin_proteins <- Trypsin_proteins %>%
+  filter(!grepl("CONTAMINANT", Description))
+```
+
+```{r making a Trypsin_proteins_df and formatting normalized abundance values}
+#Making a df with the normalized abundance values for each bio rep at each time point
+
+Trypsin_proteins_df <- Trypsin_proteins[,c(4:5,9,31:42,8)]
+```
+
+```{r making a Trypsin_proteins_df and formatting normalized abundance values}
+colnames(Trypsin_proteins_df)[4:15] <- c("D0_1", "D0_2", "D0_3", "D0_4","D2_1", "D2_2", "D2_3", "D2_4","D6_1", "D6_2", "D6_3", "D6_4")
+```
+
+
+#quantified proteins: FDR = high; >1 unique peptide; no contaminants (omit proteins with no quant value across all channels); 5428 proteins
+```{r}
+#Note: there are some samples that have a blank cell for normalized abundance
+#remove rows with "NAs" for normalized abundances across all samples
+Trypsin_proteins_df[,1:16] <- sapply(Trypsin_proteins_df[,1:16] , as.character)
+
+#Convert blank cells to "NA"
+Trypsin_proteins_df <- Trypsin_proteins_df %>% mutate_all(na_if,"")
+
+Trypsin_proteins_df <- Trypsin_proteins_df[rowSums(is.na(Trypsin_proteins_df[,4:15]))!=12,]
+
+#Add a pseudocount of 0.1 to normalized abundances
+
+#Convert character columns to numeric
+Trypsin_proteins_df[, c(4:15)] <- sapply(Trypsin_proteins_df[, c(4:15)], as.numeric)
+
+Trypsin_proteins_df[,4:15] <- Trypsin_proteins_df[,4:15] +0.1
+```
+
+```{r}
+write.csv(Trypsin_proteins_df, "Trypsin_proteins_df.csv", row.names=FALSE) #quantified proteins in trypsin data set (n=5428)
+```
+
+#Correlation between biological replicates (Trypsin/LysC Days 0, 2, and 6)
+#Fig S3A
+```{r linear model across biological replicates}
+
+
+x_D0<- Trypsin_proteins_df[,c(4:7)]
+x_D2<-Trypsin_proteins_df[,c(8:11)]
+x_D6<- Trypsin_proteins_df[,c(12:15)]
+
+
+a<-ggpairs(log2(x_D0),
+        title = "Correlation between Day 0 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+b<-ggpairs(log2(x_D2),
+        title = "Correlation between Day 2 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+c<-ggpairs(log2(x_D6),
+        title = "Correlation between Day 6 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+```
+
+
+```{r linear model across biological replicates}
+a
+b
+c
+
+#save as svg file
+ggsave("GGpairs_linear_modeling_Day0_bio_reps_Trypsin.svg", a, device = "svg", height = 5, width = 7) 
+ggsave("GGpairs_linear_modeling_Day2_bio_reps_Trypsin.svg", b, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day6_bio_reps_Trypsin.svg", c, device = "svg", height = 5, width = 7)
+
+
+```
+
+#PCA plot
+
+```{r linear model across biological replicates}
+
+#Formatting- make matrix where columns are protein accessions and rows are biological replicates
+
+Trypsin_PCA <- Trypsin_proteins_df[, c(1,4:15)] #Accession names and protein abundance samples for bio reps
+
+#transpose 
+Trypsin_PCA_matrix <- t(Trypsin_PCA)
+
+#make column names Accession names
+
+colnames(Trypsin_PCA_matrix) <- Trypsin_PCA_matrix[1,]
+
+#remove row with accession names (row 1)
+
+Trypsin_PCA_matrix <- Trypsin_PCA_matrix[-c(1),]
+
+#Make convert matrix to "numeric" class
+class(Trypsin_PCA_matrix) <- "numeric"
+```
+
+```{r}
+#prcomp function performs a principal components analysis on the given data matrix and returns the results as an object of class prcomp.
+
+Trypsin_PCA_prcomp <- prcomp(Trypsin_PCA_matrix)
+```
+
+```{r}
+
+#making a scree plot- used to visualize the principal components and percent variation (can be used to determine number of principal components to retain)
+
+Trypsin.pca.var<- Trypsin_PCA_prcomp$sdev^2
+
+Trypsin.pca.var<- round(Trypsin.pca.var/sum(Trypsin.pca.var)*100,1)
+
+#plotting the scree plot (principal components and percent variation
+
+barplot(Trypsin.pca.var, main="Scree Plot", xlab="Principal Component", ylab="Percent Variation")
+
+```
+  
+#Data for principal components 1 and 2 (make up 86.6% variation- PC1: 74% and PC2: 12.6%)     
+```{r}
+Trypsin_PCA_data <- data.frame(sample= rownames(Trypsin_PCA_prcomp$x),
+                         x= Trypsin_PCA_prcomp$x[,1],
+                         y = Trypsin_PCA_prcomp$x[,2])
+```
+
+```{r}
+Trypsin_PCA_data$Sample<-c(rep("Day_0",4) , 
+                      rep("Day_2",4),
+                      rep("Day_6", 4))
+
+#add column with bio rep to result in different shapes for each bio rep
+Trypsin_PCA_data$BioRep<-c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+
+```
+                      
+#Figure S3B
+```{r}
+
+a<- ggplot(Trypsin_PCA_data, aes(x, y)) +
+  
+  geom_point(aes( size = 4,color=Sample, shape=BioRep),show.legend=T) + 
+  
+  scale_color_manual(values = c("Day_0"= "#2B8CAD", "Day_2"="#2D4F4E", "Day_6"="#65427C"))+
+  
+  geom_mark_ellipse(aes(fill = Sample)) +
+  
+ scale_fill_manual(values = c("Day_0"= "#8CCCE7", "Day_2"="#2D4F4E", "Day_6"="#B191C3"))+
+  
+  ggtitle("Proteome PCA Plot (Trypsin/Lys-C Digestion)") +
+
+  xlab(paste("PC1: ",Trypsin.pca.var[1],"%",sep="")) +
+  
+  ylab(paste("PC2: ",Trypsin.pca.var[2],"%",sep="")) 
+   
+
+a 
+
+ggsave("Trypsin_Proteome_PCA3.svg", a, device = "svg", height = 4, width = 6.5)
+
+
+```
+
+
+#PC1 and PC2 gene ranking for trypsin data set
+```{r}
+
+#PC1- determining what contributes most to PC1 
+
+#getting the loading scores
+
+loadingScores_PC1<- Trypsin_PCA_prcomp$rotation[,1]
+
+#getting the magnitudes of loading scores
+
+geneScores_PC1<- abs(loadingScores_PC1)
+
+#soring from high to low
+
+geneScoreRanked_PC1<- sort(geneScores_PC1, decreasing = T)
+
+#top 10 genes PC1 by descending rank score
+
+PC1_geneScoreRanked <- data.frame(geneScoreRanked_PC1)
+
+PC1_geneScoreRanked$Accession <- rownames(PC1_geneScoreRanked)
+
+PC1_geneScoreRanked_top10 <- inner_join(PC1_geneScoreRanked,Trypsin_proteins[,c(4:5)], by = "Accession") #inner_join uses library "dplyr"
+PC1_geneScoreRanked_top10 <- PC1_geneScoreRanked_top10[1:10,]
+
+
+#PC2- determining what contributes most to PC2 
+
+#getting the loading scores
+
+loadingScores_PC2<- Trypsin_PCA_prcomp$rotation[,2]
+
+#getting the magnitudes of loading scores
+
+geneScores_PC2<- abs(loadingScores_PC2)
+
+#sorting from high to low
+
+geneScoreRanked_PC2<- sort(geneScores_PC2, decreasing = T)
+
+#top 10 genes PC1 by descending rank score
+
+PC2_geneScoreRanked <- data.frame(geneScoreRanked_PC2)
+
+PC2_geneScoreRanked$Accession <- rownames(PC2_geneScoreRanked)
+
+PC2_geneScoreRanked_top10 <- inner_join(PC2_geneScoreRanked,Trypsin_proteins[,c(4:5)], by = "Accession") #inner_join uses library "dplyr"
+PC2_geneScoreRanked_top10 <- PC2_geneScoreRanked_top10[1:10,]
+```
+
+```{r}
+write.csv(PC1_geneScoreRanked_top10,"Trypsin_Proteome_PC1_geneScoreRanked_top10.csv",row.names=FALSE)
+write.csv(PC2_geneScoreRanked_top10,"Trypsin_Proteome_PC2_geneScoreRanked_top10.csv",row.names=FALSE)
+```
+
+
+#Chymo Data Set
+```{r opening up the files and setting up the file}
+
+#Protein abundances file from PD
+
+chymo_proteins<-  read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_chymo_modsites_proteins.csv")
+
+```
+
+#Detected proteins: FDR = high; >1 unique peptide; no contaminants (okay if no quant value given); 2800 proteins
+
+```{r filtering proteins by FDR, unique peptides, and removing contaminants}
+#Filter for proteins with high FDR
+
+#Day 0 channels (Bio reps 1-4): 128C, 129N, 129C, 130N
+#Day 2 channels (Bio reps 1-4): 130C, 131N, 131C, 132N
+#Day 6 channels (Bio reps 1-4): 132C, 133N, 133C, 134N
+
+chymo_proteins<- chymo_proteins %>%
+  filter(Protein.FDR.Confidence..Combined =="High")
+
+#Filter for proteins with more than 1 unique peptide
+
+chymo_proteins<-chymo_proteins%>%
+  filter(X..Unique.Peptides >1)
+
+#Filter out contaminants
+
+chymo_proteins <- chymo_proteins %>%
+  filter(!grepl("CONTAMINANT", Description))
+```
+
+```{r making a chymo_proteins_df and formatting normalized abundance values}
+#Making a df with the normalized abundance values for each bio rep at each time point
+
+chymo_proteins_df <- chymo_proteins[,c(4:6,25:36,39)]
+
+
+colnames(chymo_proteins_df)[4:15] <- c("D0_1", "D0_2", "D0_3", "D0_4","D2_1", "D2_2", "D2_3", "D2_4","D6_1", "06_2", "D6_3", "D6_4")
+```
+
+#quantified proteins: FDR = high; >1 unique peptide; no contaminants (omit proteins with no quant value across all channels); 2755 proteins
+
+```{r making a chymo_proteins_df and formatting normalized abundance values}
+#Note: there are some samples that have a blank cell for normalized abundance
+#remove rows with "NAs" for normalized abundances across all samples
+
+#Convert blank cells to "NA"
+chymo_proteins_df <- chymo_proteins_df %>% mutate_all(na_if,"")
+
+chymo_proteins_df <- chymo_proteins_df[rowSums(is.na(chymo_proteins_df[,4:15]))!=12,] #!=12 for 12 columns
+```
+
+
+```{r making a chymo_proteins_df and formatting normalized abundance values}
+#Add a pseudocount of 0.1 to normalized abundances
+
+#Convert character columns to numeric
+chymo_proteins_df[, c(4:15)] <- sapply(chymo_proteins_df[, c(4:15)], as.numeric)
+
+chymo_proteins_df[,4:15] <- chymo_proteins_df[,4:15] +0.1
+```
+
+```{r}
+write.csv(chymo_proteins_df,"Chymo_Proteome_df.csv",row.names=FALSE ) #quantified proteins in chymo data set (n=2755)
+```
+
+#Correlation between biological replicates (Chymo Days 0, 2, and 6)
+#Fig S3A
+```{r linear model across biological replicates}
+x_D0<- chymo_proteins_df[,c(4:7)]
+x_D2<-chymo_proteins_df[,c(8:11)]
+x_D6<- chymo_proteins_df[,c(12:15)]
+
+
+a<-ggpairs(log2(x_D0),
+        title = "Correlation between Day 0 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+b<-ggpairs(log2(x_D2),
+        title = "Correlation between Day 2 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+c<-ggpairs(log2(x_D6),
+        title = "Correlation between Day 6 Biological Replicates",
+        xlab = "log2 Protein Abundance",
+        ylab = "log2 Protein Abundance",
+        columnLabels = c("Rep 1", "Rep 2","Rep 3", "Rep 4"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+```
+
+
+```{r linear model across biological replicates}
+a
+b
+c
+```
+
+
+```{r linear model across biological replicates}
+
+#save as svg file
+ggsave("GGpairs_linear_modeling_Day0_bio_reps_Chymo.svg", a, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day2_bio_reps_Chymo.svg", b, device = "svg", height = 5, width = 7)
+ggsave("GGpairs_linear_modeling_Day6_bio_reps_Chymo.svg", c, device = "svg", height = 5, width = 7)
+
+```
+
+#PCA plot
+
+```{r Chymo PCA analysis}
+
+#Formatting- make matrix where columns are protein accessions and rows are biological replicates
+
+chymo_PCA <- chymo_proteins_df[, c(1,4:15)] #Accession names and protein abundance samples for bio reps
+
+#transpose 
+chymo_PCA_matrix <- t(chymo_PCA)
+
+#make column names Accession names
+
+colnames(chymo_PCA_matrix) <- chymo_PCA_matrix[1,]
+
+#remove row with accession names (row 1)
+
+chymo_PCA_matrix <- chymo_PCA_matrix[-c(1),]
+
+#Make convert matrix to "numeric" class
+class(chymo_PCA_matrix) <- "numeric"
+```
+
+```{r}
+#prcomp function performs a principal components analysis on the given data matrix and returns the results as an object of class prcomp.
+
+chymo_PCA_prcomp <- prcomp(chymo_PCA_matrix)
+```
+
+```{r}
+
+#making a scree plot- used to visualize the principal components and percent variation (can be used to determine number of principal components to retain)
+
+chymo.pca.var<- chymo_PCA_prcomp$sdev^2
+
+chymo.pca.var<- round(chymo.pca.var/sum(chymo.pca.var)*100,1)
+
+#plotting the scree plot (principal components and percent variation
+
+barplot(chymo.pca.var, main="Scree Plot", xlab="Principal Component", ylab="Percent Variation")
+
+```
+  
+#Data for principal components 1 and 2 (make up 86.6% variation- PC1: 74% and PC2: 12.6%)     
+```{r}
+chymo_PCA_data <- data.frame(sample= rownames(chymo_PCA_prcomp$x),
+                         x= chymo_PCA_prcomp$x[,1],
+                         y = chymo_PCA_prcomp$x[,2])
+```
+
+```{r}
+chymo_PCA_data$Sample<-c(rep("Day_0",4) , 
+                      rep("Day_2",4),
+                      rep("Day_6", 4))
+
+```
+         
+```{r}
+chymo_PCA_data$Sample<-c(rep("Day_0",4) , 
+                      rep("Day_2",4),
+                      rep("Day_6", 4))
+
+#add column with bio rep so we can have different shapes for each bio rep
+chymo_PCA_data$BioRep<-c("Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4","Rep1","Rep2","Rep3","Rep4")
+
+```
+             
+#Figure S3B
+```{r}
+
+a<- ggplot(chymo_PCA_data, aes(x, y)) +
+  
+  geom_point(aes( size = 4,color=Sample, shape=BioRep),show.legend=T) + 
+  
+  scale_color_manual(values = c("Day_0"= "#2B8CAD", "Day_2"="#2D4F4E", "Day_6"="#65427C"))+
+  
+  geom_mark_ellipse(aes(fill = Sample)) +
+  
+ scale_fill_manual(values = c("Day_0"= "#8CCCE7", "Day_2"="#2D4F4E", "Day_6"="#B191C3"))+
+  
+  ggtitle("Proteome PCA Plot (Chymotrypsin Digestion)") +
+
+  xlab(paste("PC1: ",chymo.pca.var[1],"%",sep="")) +
+  
+  ylab(paste("PC2: ",chymo.pca.var[2],"%",sep="")) 
+   
+
+a 
+
+ggsave("Chymo_Proteome_PCA3.svg", a, device = "svg", height = 4, width = 6.5)
+```
+
+
+#PC1and PC2 gene ranking for Chymo data set
+```{r}
+
+#PC1- determining what contributes most to PC1
+
+#getting the loading scores
+
+loadingScores_PC1<- chymo_PCA_prcomp$rotation[,1]
+
+#getting the magnitudes of loading scores
+
+geneScores_PC1<- abs(loadingScores_PC1)
+
+#soring from high to low
+
+geneScoreRanked_PC1<- sort(geneScores_PC1, decreasing = T)
+
+#top 10 genes PC1 by descending rank score
+
+PC1_geneScoreRanked <- data.frame(geneScoreRanked_PC1)
+
+PC1_geneScoreRanked$Accession <- rownames(PC1_geneScoreRanked)
+
+PC1_geneScoreRanked_top10 <- inner_join(PC1_geneScoreRanked,chymo_proteins[,c(4:5)], by = "Accession") #inner_join uses library "dplyr"
+PC1_geneScoreRanked_top10 <- PC1_geneScoreRanked_top10[1:10,]
+
+#PC2- determining what contributes most to PC2
+
+#getting the loading scores
+
+loadingScores_PC2<- chymo_PCA_prcomp$rotation[,2]
+
+#getting the magnitudes of loading scores
+
+geneScores_PC2<- abs(loadingScores_PC2)
+
+#soring from high to low
+
+geneScoreRanked_PC2<- sort(geneScores_PC2, decreasing = T)
+
+#top 10 genes PC1 by descending rank score
+
+PC2_geneScoreRanked <- data.frame(geneScoreRanked_PC2)
+
+PC2_geneScoreRanked$Accession <- rownames(PC2_geneScoreRanked)
+
+PC2_geneScoreRanked_top10 <- inner_join(PC2_geneScoreRanked,chymo_proteins[,c(4:5)], by = "Accession") #inner_join uses library "dplyr"
+PC2_geneScoreRanked_top10 <- PC2_geneScoreRanked_top10[1:10,]
+```
+
+```{r}
+write.csv(PC1_geneScoreRanked_top10,"Chymo_Proteome_PC1_geneScoreRanked_top10.csv",row.names=FALSE)
+write.csv(PC2_geneScoreRanked_top10,"Chymo_Proteome_PC2_geneScoreRanked_top10.csv",row.names=FALSE)
+```
+
+
+
+
+#Comparison of Trypsin and chymotrypsin data sets
+
+```{r}
+#load dfs if necessary 
+Trypsin_proteins_df <- read.csv("Trypsin_proteins_df.csv")
+chymo_proteins_df<-  read.csv("Chymo_Proteome_df.csv")
+```
+
+#Venn Diagram Proteome 
+
+#Figure S2- venn diagram of quantified proteins
+```{r}
+library(ggvenn)
+library(ggVennDiagram)
+
+x <- list(Chymotrypsin = chymo_proteins_df$Accession, Trypsin = Trypsin_proteins_df$Accession) 
+
+ggvenn(x, columns = c("Chymotrypsin", "Trypsin"),
+              fill_color = c("darkblue", "white"), auto_scale=TRUE, stroke_size=0.75)
+
+ggsave("Chymo_Trypsin_VenDiagram_blue_white.svg", device= "svg", bg="transparent", height = 3 , width = 10)
+```
+
+
+#Linear correlation between average abundances of chymo and trypsin data sets
+
+
+```{r}
+#Average of normalized abundances... Day 0, Day 2, Day 6 
+
+chymo_proteins_df$Day0_Av <- rowMeans(chymo_proteins_df[,c(4:7)])
+
+chymo_proteins_df$Day2_Av <- rowMeans(chymo_proteins_df[,c(8:11)])
+
+chymo_proteins_df$Day6_Av <- rowMeans(chymo_proteins_df[,c(12:15)])
+
+
+#Fold Change of normalized abundances Rel to Average Day 0 
+
+chymo_proteins_df$FC_D2relD0 <- chymo_proteins_df$Day2_Av/chymo_proteins_df$Day0_Av
+chymo_proteins_df$FC_D6relD0 <- chymo_proteins_df$Day6_Av/chymo_proteins_df$Day0_Av
+
+```
+
+```{r}
+#Average of normalized abundances... Day 0, Day 2, Day 6 
+
+Trypsin_proteins_df$Day0_Av <- rowMeans(Trypsin_proteins_df[,c(4:7)])
+
+Trypsin_proteins_df$Day2_Av <- rowMeans(Trypsin_proteins_df[,c(8:11)])
+
+Trypsin_proteins_df$Day6_Av <- rowMeans(Trypsin_proteins_df[,c(12:15)])
+
+
+#Fold Change of normalized abundances Rel to Average Day 0 
+
+Trypsin_proteins_df$FC_D2relD0 <- Trypsin_proteins_df$Day2_Av/Trypsin_proteins_df$Day0_Av
+Trypsin_proteins_df$FC_D6relD0 <- Trypsin_proteins_df$Day6_Av/Trypsin_proteins_df$Day0_Av
+
+```
+
+```{r}
+#Combine data frames with averages
+library(dplyr)
+
+Chymo_Trypsin <- inner_join(chymo_proteins_df,Trypsin_proteins_df, by = "Accession") #x is chymo and y is trypsin
+
+```
+
+#Figure S4
+```{r linear model across biological replicates}
+x_Chymo_Trypsin<- Chymo_Trypsin[,c(20:21,40:41)]
+
+#Comparing log2 of Av FC rel to Day 0 (av of n=4 bio reps for chymo and trypsin) for 2,615 shared proteins
+a<-ggpairs(log2(x_Chymo_Trypsin),
+        title = "Correlation between Rel. Protein Abundance Chymotrypsin and Trypsin",
+        xlab = "log2 Protein Abundance Rel. to Day 0",
+        ylab = "log2 Protein Abundance Rel. to Day 0",
+        columnLabels = c("D2 Chymo","D6 Chymo","D2 Trypsin","D6 Trypsin"),
+        upper = list(continuous = wrap('cor', size = 5)),
+        lower=list(continuous="smooth"))+
+  theme_bw()
+a
+
+
+ggsave("GGpairs_chymo_trypsin_av_FC_rel_Day0.svg", a, device = "svg", height = 5, width = 7)
+```
+
+
+```{r}
+write.csv(chymo_proteins_df,"Chymo_proteins_df_av_norm_abun_FCrelD0.csv",row.names=FALSE)
+write.csv(Trypsin_proteins_df,"Trypsin_proteins_df_av_norm_abun_FCrelD0.csv",row.names=FALSE)
+```
+

@@ -1,0 +1,833 @@
+---
+title: "Kme_peptide_characterization"
+output: html_document
+
+---
+
+```{r}
+#Set working directory 
+
+library(rstudioapi)
+
+#setwd(dirname(getActiveDocumentContext()$path))
+```
+
+```{r}
+library(reshape2)
+library(viridis)
+library(rstudioapi)
+library(stringr)
+library(dplyr)
+library(UniprotR)
+library(ggplot2)
+```
+
+```{r}
+#All Kme sites
+
+Chymo_allKme <- read.csv("CHYMO_methylsites_withambig_v2_AMMENDED.csv")
+Trypsin_allKme <- read.csv("Trypsin_methylsites_withambig_v2_AMMENDED.csv")
+
+#Detected: Sites with confidence >=90
+
+library(dplyr)
+
+Chymo_all_sig90<- Chymo_allKme %>%
+  filter(Confidence >= 90)
+
+Trypsin_all_sig90<- Trypsin_allKme %>%
+  filter(Confidence >= 90)
+
+```
+
+```{r}
+#For all sites, sum Ks and Rs from annotated sequence
+
+#Chymo_allKme & Trypsin_allKme
+
+#Chymo_unique_annotated_seq #88 seq
+
+Chymo_allKme_unique_seq <- Chymo_allKme %>% distinct(Chymo_allKme$Annotated.Sequence)
+colnames(Chymo_allKme_unique_seq) <- "Annotated.Sequence"
+
+#Trypsin_unique_annotated_seq #196 seq
+
+Trypsin_allKme_unique_seq <- Trypsin_allKme %>% distinct(Trypsin_allKme$Annotated.Sequence)
+colnames(Trypsin_allKme_unique_seq) <- "Annotated.Sequence"
+
+#write.csv(Chymo_allKme_unique_seq,"Chymo_allKme_unique_seq.csv", row.names=FALSE)
+#write.csv(Trypsin_allKme_unique_seq,"Trypsin_allKme_unique_seq.csv", row.names=FALSE)
+
+#annotated.sequence format: [L].AALASDFSEDMLQEKIEEMAEQERF.[L]
+#isolate sequence in between periods -> import new files here
+
+#All detected Kme peptides (site confidence >= 90)) 
+#new column manually curated with "Annotated.Sequence.2" containing only the sequence in between the periods
+
+Chymo_allKme_unique_seq <- read.csv("Chymo_allKme_unique_seq2.csv") 
+
+Trypsin_allKme_unique_seq <- read.csv("Trypsin_allKme_unique_seq2.csv")
+
+```
+
+
+###QUANTIFYING K's AND R's IN DETECTED UNIQUE ANNOTATED.SEQUENCES###
+
+
+```{r}
+#Unique annotated sequences Trypsin and Chymo Kme sites that meet confidence cutoff >= 90 (Trypsin = 212 Kme sites and 178 unique annotated sequences and Chymo = 91 Kmes sites and 79 unique sequences)
+
+#Trypsin_all_sig90
+#Chymo_all_sig90
+
+Trypsin_all_sig90_unique_seq <- Trypsin_all_sig90 %>% distinct(Trypsin_all_sig90$Annotated.Sequence)
+colnames(Trypsin_all_sig90_unique_seq) <- "Annotated.Sequence"
+
+Chymo_all_sig90_unique_seq <- Chymo_all_sig90 %>% distinct(Chymo_all_sig90$Annotated.Sequence)
+colnames(Chymo_all_sig90_unique_seq) <- "Annotated.Sequence"
+
+#write.csv(Trypsin_all_sig90_unique_seq,"Trypsin_all_sig90_unique_seq.csv", row.names=FALSE)
+#write.csv(Chymo_all_sig90_unique_seq,"Chymo_all_sig90_unique_seq.csv", row.names=FALSE)
+
+#annotated.sequence format: [L].AALASDFSEDMLQEKIEEMAEQERF.[L]
+#new column manually curated with "Annotated.Sequence.2" containing only the sequence in between the periods
+
+#Unique Annotated.Sequences for Detected Kme Peptides
+
+Trypsin_all_sig90_unique_seq <- read.csv("Trypsin_all_sig90_unique_seq2.csv")
+Chymo_all_sig90_unique_seq <- read.csv("Chymo_all_sig90_unique_seq2.csv")
+
+```
+
+#Calculating percent that Ks and Rs comprise of Annotated seq 
+```{r}
+
+#sum #Ks in sequence
+Chymo_all_sig90_unique_seq$sumKs <- str_count(Chymo_all_sig90_unique_seq$Annotated.Sequence.2, "K")
+
+#sum #Rs in sequence
+Chymo_all_sig90_unique_seq$sumRs <- str_count(Chymo_all_sig90_unique_seq$Annotated.Sequence.2, "R")
+
+#sum Ks + Rs
+Chymo_all_sig90_unique_seq$sumKsandRs <- Chymo_all_sig90_unique_seq$sumKs + Chymo_all_sig90_unique_seq$sumRs
+
+#number aa's in annotated sequence
+
+Chymo_all_sig90_unique_seq$seq_length <- nchar(Chymo_all_sig90_unique_seq$Annotated.Sequence.2)
+
+#percentage of sequence that is Ks and Rs
+
+Chymo_all_sig90_unique_seq$perc_KandRs <- (Chymo_all_sig90_unique_seq$sumKsandRs / Chymo_all_sig90_unique_seq$seq_length) * 100
+
+#sum #Ks in sequence
+Trypsin_all_sig90_unique_seq$sumKs <- str_count(Trypsin_all_sig90_unique_seq$Annotated.Sequence.2, "K")
+
+#sum #Rs in sequence
+Trypsin_all_sig90_unique_seq$sumRs <- str_count(Trypsin_all_sig90_unique_seq$Annotated.Sequence.2, "R")
+
+#sum Ks + Rs
+Trypsin_all_sig90_unique_seq$sumKsandRs <- Trypsin_all_sig90_unique_seq$sumKs + Trypsin_all_sig90_unique_seq$sumRs
+
+#number aa's in annotated sequence
+
+Trypsin_all_sig90_unique_seq$seq_length <- nchar(Trypsin_all_sig90_unique_seq$Annotated.Sequence.2)
+
+#percentage of sequence that is Ks and Rs
+
+Trypsin_all_sig90_unique_seq$perc_KandRs <- (Trypsin_all_sig90_unique_seq$sumKsandRs / Trypsin_all_sig90_unique_seq$seq_length) * 100
+
+```
+
+
+#Data used to generate figure S10B (made in PRISM)
+#Trypsin_all_sig90_unique_seq_KsandRs_unlist
+#Chymo_all_sig90_unique_seq_KsandRs_unlist
+
+#Determining percentage of all peptide sequences with given number of Ks and Rs per sequence - ALL unique Kme confidence >= 90
+```{r}
+#Determine percent of sequences with given sum of Ks and Rs - all_sig90
+
+#CHYMO
+
+Chymo_all_sig90_unique_seq_KsandRs_unlist <- as.data.frame(table(unlist(Chymo_all_sig90_unique_seq$sumKsandRs)))
+
+#Add a column with percent of peptides with given frequency (freq / sum all freq) * 100
+
+Chymo_all_sig90_unique_seq_KsandRs_unlist$perc2 <- (Chymo_all_sig90_unique_seq_KsandRs_unlist$Freq / sum(Chymo_all_sig90_unique_seq_KsandRs_unlist$Freq)) * 100 
+
+#Trypsin
+
+Trypsin_all_sig90_unique_seq_KsandRs_unlist <- as.data.frame(table(unlist(Trypsin_all_sig90_unique_seq$sumKsandRs)))
+
+#Add a column with percent of peptides with given frequency (freq / sum all freq) * 100
+
+Trypsin_all_sig90_unique_seq_KsandRs_unlist$perc2 <- (Trypsin_all_sig90_unique_seq_KsandRs_unlist$Freq / sum(Trypsin_all_sig90_unique_seq_KsandRs_unlist$Freq)) * 100 
+
+#write.csv(Chymo_all_sig90_unique_seq_KsandRs_unlist, "Chymo_all_sig90_unique_seq_KsandRs_unlist.csv", row.names=FALSE)
+#write.csv(Trypsin_all_sig90_unique_seq_KsandRs_unlist, "Trypsin_all_sig90_unique_seq_KsandRs_unlist.csv", row.names=FALSE)
+```
+
+
+###QUANTIFYING K's AND R's DETECTED AND QUANTIFIED FOR 7mer Surrounding Kme SITE###
+
+#7mer sequence extract amino sequence of protein; extract 7mer sequence
+
+#n/number of 7mers (y) and number of Ks and Rs in 7-mer (x)
+
+#First, get aa sequences for all proteins with Kme 
+
+```{r}
+#Detected: Sites with confidence >=90
+
+Chymo_Det<- Chymo_allKme %>%
+  filter(Confidence >= 90)
+
+Trypsin_Det<- Trypsin_allKme %>%
+  filter(Confidence >= 90)
+
+```
+
+```{r}
+
+library(readr)
+
+#Import file with lysine-centered 7-mer sequences within the human proteome 
+
+Proteome_7mer <- read.table("humanproteome_7mer.txt", sep = " ", header=FALSE)
+Proteome_7mer <- Proteome_7mer[,1:3]
+colnames(Proteome_7mer) <- c("Accession","7mer","Position")
+
+```
+
+
+#Extract 7mer sequences surrounding methylated K residues
+
+```{r}
+#Code to extract aa sequences from Uniprot
+
+#Run code in batches to prevent timeout
+
+#options(timeout = 300)
+
+#Extract aa seq from Uniprot using UniprotR package
+
+#Trypsin_ids_1 <- c(Trypsin_Det[1:50,46]) #entries 1 through 50
+#Trypsin_ids_1 <- GetSequences(Trypsin_ids_1)
+
+
+#Trypsin_ids_2 <- c(Trypsin_Det[51:100,46]) #entries 51 through 100
+#Trypsin_ids_2 <- GetSequences(Trypsin_ids_2)
+
+#Trypsin_ids_3 <- c(Trypsin_Det[101:150,46]) #entries 101 through 150
+#Trypsin_ids_3 <- GetSequences(Trypsin_ids_3)
+
+#Trypsin_ids_4 <- c(Trypsin_Det[151:200,46]) #entries 151 through 200
+#Trypsin_ids_4 <- GetSequences(Trypsin_ids_4)
+
+#Trypsin_ids_5 <- c(Trypsin_Det[201:212,46]) #entries 201 through 212
+#Trypsin_ids_5 <- GetSequences(Trypsin_ids_5)
+
+#make column with aa seqs
+
+#Trypsin_AA_Sequences <- c(Trypsin_ids_1$Sequence, Trypsin_ids_2$Sequence, Trypsin_ids_3$Sequence, Trypsin_ids_4$Sequence, #Trypsin_ids_5$Sequence)
+
+#Trypsin_AA_Sequences <- as.data.frame(Trypsin_AA_Sequences)
+#write.csv(Trypsin_AA_Sequences,"Trypsin_AA_Sequences.csv",row.names=FALSE)
+```
+
+```{r}
+#reading Uniprot aa sequences
+Trypsin_AminoAcid_Sequences <- read.csv("Trypsin_AA_Sequences.csv")
+colnames(Trypsin_AminoAcid_Sequences)[1] = "Sequence"
+
+Trypsin_Det$Amino_Acid_Seq <- Trypsin_AminoAcid_Sequences$Sequence 
+```
+
+```{r}
+
+#substr K position minus 3 (Kminus3) to K position plus 3 (Kplus3) to extract 7mer surrounding methylated K
+
+Trypsin_Det$Position <- as.numeric (Trypsin_Det$Position)
+Trypsin_Det$Kminus3 <- Trypsin_Det$Position - 3
+Trypsin_Det$Position <- as.numeric (Trypsin_Det$Position)
+Trypsin_Det$Kplus3 <- Trypsin_Det$Position + 3
+
+
+#return plus/minus 3 aa from K in position
+
+Trypsin_Det$sevenmer <- substr(Trypsin_Det$Amino_Acid_Seq,  Trypsin_Det$Kminus3, Trypsin_Det$Kplus3)
+
+#Determine length of 7mer seq (note: for Ks at the very beginning and very end of the sequence, a 7mer seq might not be possible, Ex: K3)
+
+Trypsin_Det$Length_sevenmer <- nchar(Trypsin_Det$sevenmer) #perform analysis only if Length is 7
+
+#write.csv("Trypsin_Det","Trypsin_Det_Kme_peptides_aa_Seq_7mer.csv", row.names=FALSE)
+```
+
+```{r}
+
+#Code to extract aa sequences from Uniprot
+
+#Run code in batches to prevent timeout
+
+#options(timeout = 300)
+
+#Extract aa seq from Uniprot
+
+#Chymo_ids_1 <- c(Chymo_Det[1:50,70]) #entries 1 through 50 
+#Chymo_ids_1 <- GetSequences(Chymo_ids_1)
+
+#Chymo_ids_2 <- c(Chymo_Det[51:91,70]) #entries 51 through 91
+#Chymo_ids_2 <- GetSequences(Chymo_ids_2)
+
+
+#make column with aa seqs
+
+#Chymo_AA_Sequences <- c(Chymo_ids_1$Sequence, Chymo_ids_2$Sequence)
+
+#Chymo_AA_Sequences <- as.data.frame(Chymo_AA_Sequences)
+#write.csv(Chymo_AA_Sequences,"Chymo_AA_Sequences.csv",row.names=FALSE)
+```
+
+```{r}
+#reading Uniprot aa sequences
+Chymo_AminoAcid_Sequences <- read.csv("Chymo_AA_Sequences.csv")
+colnames(Chymo_AminoAcid_Sequences)[1] = "Sequence"
+
+Chymo_Det$Amino_Acid_Seq <- Chymo_AminoAcid_Sequences$Sequence 
+```
+
+```{r}
+#substr K position minus 3 (Kminus3) to K position plus 3 (Kplus3) to extract 7mer surrounding methylated K
+
+Chymo_Det$Position <- as.numeric (Chymo_Det$Position)
+Chymo_Det$Kminus3 <- Chymo_Det$Position - 3
+Chymo_Det$Position <- as.numeric (Chymo_Det$Position)
+Chymo_Det$Kplus3 <- Chymo_Det$Position + 3
+
+
+#return plus/minus 3 aa from K in position
+
+Chymo_Det$sevenmer <- substr(Chymo_Det$Amino_Acid_Seq,  Chymo_Det$Kminus3, Chymo_Det$Kplus3)
+
+#Determine length of 7mer seq (note: for Ks at the very beginning and very end of the sequence, a 7mer seq might not be possible, Ex: K3)
+
+Chymo_Det$Length_sevenmer <- nchar(Chymo_Det$sevenmer) #perform analysis only if Length is 7
+
+#write.csv("Chymo_Det","Chymo_Det_Kme_peptides_aa_Seq_7mer.csv", row.names=FALSE)
+```
+
+
+#Count Ks and Rs in 7mers from unique Format 3 (exclude Format 3 with seq that are not 7 residues in length- 2 Format 3's trypsin)
+```{r}
+
+#remove duplicate Format3's
+
+Chymo_Det_Format3_unique <- Chymo_Det[!duplicated(Chymo_Det$Format3), ] #88 unique Kme sites det Chymo
+
+Trypsin_Det_Format3_unique <- Trypsin_Det[!duplicated(Trypsin_Det$Format3), ] #191 unique Kme sites det Trypsin
+
+```
+
+```{r}
+#filter by 7mer length of 7
+
+Chymo_Det_Format3_unique_7mer <- Chymo_Det_Format3_unique %>%
+  filter(Length_sevenmer == 7) #88 Kme sites (of the total 88 Kme sites)
+
+Trypsin_Det_Format3_unique_7mer <- Trypsin_Det_Format3_unique %>%
+  filter(Length_sevenmer == 7) #189 Kme sites (of the total 191 Kme sites)
+
+```
+
+#sum Ks and Rs in 7mer
+
+```{r}
+
+#Chymo
+
+#sum #Ks in sequence
+Chymo_Det_Format3_unique_7mer$sumKs <- str_count(Chymo_Det_Format3_unique_7mer$sevenmer, "K")
+
+#sum #Rs in sequence
+Chymo_Det_Format3_unique_7mer$sumRs <- str_count(Chymo_Det_Format3_unique_7mer$sevenmer, "R")
+
+#sum Ks + Rs
+Chymo_Det_Format3_unique_7mer$sumKsandRs <- Chymo_Det_Format3_unique_7mer$sumKs + Chymo_Det_Format3_unique_7mer$sumRs
+
+
+#Trypsin
+
+#sum #Ks in sequence
+Trypsin_Det_Format3_unique_7mer$sumKs <- str_count(Trypsin_Det_Format3_unique_7mer$sevenmer, "K")
+
+#sum #Rs in sequence
+Trypsin_Det_Format3_unique_7mer$sumRs <- str_count(Trypsin_Det_Format3_unique_7mer$sevenmer, "R")
+
+#sum Ks + Rs
+Trypsin_Det_Format3_unique_7mer$sumKsandRs <- Trypsin_Det_Format3_unique_7mer$sumKs + Trypsin_Det_Format3_unique_7mer$sumRs
+
+```
+
+#Data used to generate Figure S10A (made in PRISM)
+#Trypsin_Det_Format3_unique_7mer_unlist
+#Chymo_Det_Format3_unique_7mer_unlist
+#Note: the frequency table converted to percentages for graph 
+
+```{r}
+#Determine frequency of given number of Ks and Rs
+
+Chymo_Det_Format3_unique_7mer_unlist <- as.data.frame(table(unlist(Chymo_Det_Format3_unique_7mer$sumKsandRs )))
+
+Trypsin_Det_Format3_unique_7mer_unlist <- as.data.frame(table(unlist(Trypsin_Det_Format3_unique_7mer$sumKsandRs )))
+```
+
+
+#Motif analysis of 7mer sequencing surrounding methylated lysine residue
+```{r}
+#log2(fd/fp) log2 freq aa in each position in the dataset and fp is freq of each aa in the underlying proteome (use 7mer human proteome)
+
+#calculate freq each aa residue in proteome
+
+#separate into  str_split_fixed(y$motif, "", 7)
+
+Trypsin_Det_Format3_unique_7mer[,c('minus3', "minus2","minus1","K","plus1","plus2","plus3")]<- str_split_fixed(Trypsin_Det_Format3_unique_7mer$sevenmer, "", 7)
+```
+
+```{r}
+Trypsin_7mer_unlist <- as.data.frame(table(unlist(Trypsin_Det_Format3_unique_7mer$plus3)))
+```
+
+```{r}
+#function to get normalized numbers to that individual heat map
+#values = perc of all aa's in column consisting of specific aa 
+#norm = signal norm to highest signal in column (1)
+
+ratios<- function(x){
+  
+  a<- table(x$minus3)
+  b<- table(x$minus2)
+  c<- table(x$minus1)
+  d<- table(x$K)
+  e<- table(x$plus1)
+  f<- table(x$plus2)
+  g<- table(x$plus3)
+  
+  position<- t(as.data.frame(bind_rows(a,b,c,d,e,f,g)))
+  position<- as.data.frame(position)
+  
+  row<- nrow(x)
+  
+  position[is.na(position)]<-0
+  
+  colnames(position)<- c("a","b","c","d","e","f", "g")
+  
+  row<- nrow(x)
+  
+  position$minus3<- (position$a/row)*100
+  position$minus2<- (position$b/row)*100
+  position$minus1<- (position$c/row)*100
+  position$plus1<- (position$e/row)*100
+  position$plus2<- (position$f/row)*100
+  position$plus3<- (position$g/row)*100
+  
+  position$minus3_norm<- position$minus3/max(position$minus3)
+  position$minus2_norm<- position$minus2/max(position$minus2)
+  position$minus1_norm<- position$minus1/max(position$minus1)
+  position$plus1_norm<- position$plus1/max(position$plus1)
+  position$plus2_norm<- position$plus2/max(position$plus2)
+  position$plus3_norm<- position$plus3/max(position$plus3)
+  
+  
+  position$AA<- rownames(position)
+  
+  ratio<- position[,c(8:13,20)]
+  
+  ratio<- melt(ratio)
+  
+  norm<- position[,c(14:20)]
+  norm<- melt(norm)
+  
+  ratio$norm<- norm$value
+
+  return(ratio)
+}
+```
+
+
+```{r}
+#run function on trypsin data
+Trypsin_Kme_7mer_ratios <- ratios(Trypsin_Det_Format3_unique_7mer)
+
+target <- c("K","R","H","D","E","N","Q","S","T","A","G","P","I","L","V","C","M","F","Y","W")
+Trypsin_Kme_7mer_ratios_2 <- Trypsin_Kme_7mer_ratios %>% slice(order(factor(AA, levels = target)))
+
+
+```
+
+
+```{r}
+#Format Proteome 7mer data
+colnames(Proteome_7mer)[2] <- "Sevenmer"
+Proteome_7mer[,c('minus3', "minus2","minus1","K","plus1","plus2","plus3")]<- str_split_fixed(Proteome_7mer$Sevenmer, "", 7)
+```
+
+
+```{r}
+#Run function on all 7mers in proteome
+
+Proteome_7mer_ratios <- ratios(Proteome_7mer)
+
+#df in order
+target <- c("K","R","H","D","E","N","Q","S","T","A","G","P","I","L","V","C","M","F","Y","W")
+Proteome_7mer_ratios_2 <- Proteome_7mer_ratios %>% slice(order(factor(AA, levels = target)))
+```
+
+
+```{r}
+#log2(fd/fp) log2 freq aa in each position in the dataset and fp is freq of each aa in the underlying proteome (lysine methylome?)
+
+#calculate freq each aa residue in proteome
+
+#separate into  str_split_fixed(y$motif, "", 7)
+
+
+Chymo_Det_Format3_unique_7mer[,c('minus3', "minus2","minus1","K","plus1","plus2","plus3")]<- str_split_fixed(Chymo_Det_Format3_unique_7mer$sevenmer, "", 7)
+```
+
+```{r}
+#run function on Chymo data
+Chymo_7mer_unlist <- as.data.frame(table(unlist(Chymo_Det_Format3_unique_7mer$plus2)))
+```
+
+```{r}
+#run function on Chymo data
+Chymo_Kme_7mer_ratios <- ratios(Chymo_Det_Format3_unique_7mer)
+
+target <- c("K","R","H","D","E","N","Q","S","T","A","G","P","I","L","V","C","M","F","Y","W")
+Chymo_Kme_7mer_ratios_2 <- Chymo_Kme_7mer_ratios %>% slice(order(factor(AA, levels = target)))
+```
+
+```{r}
+#write.csv(Trypsin_Kme_7mer_ratios_2, "Trypsin_Kme_7mer_ratios_2.csv", row.names=FALSE)
+
+#write.csv(Proteome_7mer_ratios_2, "Proteome_7mer_ratios_ordered.csv", row.names=FALSE)
+
+#write.csv(Chymo_Kme_7mer_ratios_2, "Chymo_Kme_7mer_ratios_2.csv", row.names=FALSE)
+```
+
+```{r}
+#remove "U" from Proteome ratios so we can compare
+
+Proteome_7mer_ratios_3 <- Proteome_7mer_ratios_2 %>% 
+  filter(AA != "U")
+```
+
+
+```{r}
+#take log2 of  x(norm)/y(norm), where x is trypsin/chymo and y is proteome
+
+
+#log function between enriched and pre samples
+ log_un <- function(x,y){
+   a<- x$norm/y$norm
+   a<- log2(a)
+   x$Freq<- a #freq is the log2(normx/normy)
+   return(x)
+ }
+```
+
+
+```{r}
+#Running function on trypsin and chymo data
+
+Trypsin_log<- log_un(Trypsin_Kme_7mer_ratios_2, Proteome_7mer_ratios_3)
+Chymo_log<- log_un(Chymo_Kme_7mer_ratios_2, Proteome_7mer_ratios_3)
+
+
+```
+
+#Figure S10C
+```{r}
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("minus3", "P-3", x)else(x)))
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("minus2", "P-2", x)else(x)))
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("minus1", "P-1", x)else(x)))
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("plus1", "P+1", x)else(x)))
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("plus2", "P+2", x)else(x)))
+Trypsin_log<-as.data.frame(lapply(Trypsin_log, function(x)if(is.character(x)|is.factor(x))gsub("plus3", "P+3", x)else(x)))
+
+
+
+l<-Trypsin_log%>%
+  arrange(variable) %>%
+  mutate(name = factor(AA, levels = rev(c("K","R","H","D","E","N","Q","S","T","A","G","P","I","L","V","C","M","F","Y","W"))))%>%
+    mutate(position=factor(variable, levels = c("P-3","P-2","P-1",
+                         "P+1","P+2","P+3")))%>%
+  ggplot(aes(position, name)) +
+  geom_tile(aes(fill = Freq), colour = "white") +
+  scale_fill_gradient2(low = "navy",
+                       mid = "white",
+                       high = "red",
+                       midpoint = 0.5)+
+  #facet_wrap(.~type, ncol=2)+
+  labs(x = "Position Relative to Methylated Lysine", y = "Amino Acid",
+       fill="")+
+    theme(text=element_text(family = "Arial"))+
+    theme_classic()+
+  theme(
+    strip.background = element_rect(fill = "gray80", color = "gray80", size = 1),
+    strip.text = element_text(colour = "black"))
+
+l
+
+
+ggsave("Trypsin_7mer_log2FC_heatmap.svg", l, device = "svg", width = 4, height = 5)
+
+```
+
+#Figure S10D
+```{r}
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("minus3", "P-3", x)else(x)))
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("minus2", "P-2", x)else(x)))
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("minus1", "P-1", x)else(x)))
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("plus1", "P+1", x)else(x)))
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("plus2", "P+2", x)else(x)))
+Chymo_log<-as.data.frame(lapply(Chymo_log, function(x)if(is.character(x)|is.factor(x))gsub("plus3", "P+3", x)else(x)))
+
+
+
+l<-Chymo_log%>%
+  arrange(variable) %>%
+  mutate(name = factor(AA, levels = rev(c("K","R","H","D","E","N","Q","S","T","A","G","P","I","L","V","C","M","F","Y","W"))))%>%
+    mutate(position=factor(variable, levels = c("P-3","P-2","P-1",
+                         "P+1","P+2","P+3")))%>%
+  ggplot(aes(position, name)) +
+  geom_tile(aes(fill = Freq), colour = "white") +
+  scale_fill_gradient2(low = "navy",
+                       mid = "white",
+                       high = "red",
+                       midpoint = 0.5)+
+  #facet_wrap(.~type, ncol=2)+
+  labs(x = "Position Relative to Methylated Lysine", y = "Amino Acid",
+       fill="")+
+    theme(text=element_text(family = "Arial"))+
+    theme_classic()+
+  theme(
+    strip.background = element_rect(fill = "gray80", color = "gray80", size = 1),
+    strip.text = element_text(colour = "black"))
+
+l
+
+
+ggsave("Chymo_7mer_log2FC_heatmap.svg", l, device = "svg", width = 4, height = 5)
+
+```
+
+#histogram analysis of Kme peptide mass, charge, and mass/charge
+
+```{r}
+
+Trypsin_Det_subset <- Trypsin_Det[,c("Annotated.Sequence","Modifications","Format3","Theo..MH...Da.","Percolator.PEP..by.Search.Engine...Sequest.HT","Confidence")] #178 unique annotated.seq; 212 det seq
+
+#annotated.Sequence + modifications the same, MW the same
+#if the modifications are different, then the MW is slightly different 
+
+#new column with annotated.sequence and modifications merged
+
+Trypsin_Det_subset$Ann_Seq_Modifications <- paste(Trypsin_Det_subset$Annotated.Sequence,"-", Trypsin_Det_subset$Modifications) #203 unique annotated seq with same modifications
+
+#pull out duplicate seq
+
+Trypsin_Det_subset_unique_Seq_Mods_MW<- Trypsin_Det_subset[!duplicated(Trypsin_Det_subset$Ann_Seq_Modifications),] #203 (of 212 Kme peptides) unique Annot seq - mods
+
+Chymo_Det_subset <- Chymo_Det[,c("Annotated.Sequence","Modifications","Format3","Theo..MH...Da.","Percolator.PEP..by.Search.Engine...Sequest.HT","Confidence")] #79 unique annotated.seq; 91 det seq
+
+#annotated.Sequence + modifications the same, MW the same
+#if the modifications are different, then the MW is slightly different 
+
+#new column with annotated.sequence and modifications merged
+
+Chymo_Det_subset$Ann_Seq_Modifications <- paste(Chymo_Det_subset$Annotated.Sequence,"-", Chymo_Det_subset$Modifications) #82 unique annotated seq with same modifications
+
+#pull out duplicate seq
+
+Chymo_Det_subset_unique_Seq_Mods_MW<- Chymo_Det_subset[!duplicated(Chymo_Det_subset$Ann_Seq_Modifications),] #82 (of 91 Kme peptides) unique Annot seq - mods
+
+```
+
+```{r}
+#Import data with peptide charges...
+
+Trypsin_PSMs <- read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_Trypsin_PSMs.csv")
+
+Chymo_PSMs <- read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_chymo_F_PSMS.csv")
+
+#subset 
+
+Trypsin_PSMs_subset <- Trypsin_PSMs[,c(5:6,11,16:18)]
+
+Chymo_PSMs_subset <- Chymo_PSMs[,c(4:5,10,15:17)]
+
+#import charge and MW data
+
+Chymo_Charge_MW <- read.csv("CHARGE_2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_chymo_F.csv")
+  
+Trypsin_Charge_MW <- read.csv("2024_04_97_Cornett__Eclipse_FAIMS_aurora_TMTpro_Trypsin_PSMs.csv")
+
+#make annotated.Seq capital letters
+
+Chymo_Charge_MW$Annotated.Sequence <- toupper(Chymo_Charge_MW$Annotated.Sequence )
+
+Trypsin_Charge_MW$Annotated.Sequence <- toupper(Trypsin_Charge_MW$Annotated.Sequence )
+```
+
+#chymo unique Seq Mods #82
+#Trypsin unique Seq Mods #203
+
+#Chymo
+
+```{r}
+
+#filter chymo charge and size df
+
+Chymo_Charge_MW_2<- Chymo_Charge_MW%>%
+    filter(str_detect(ptmRS..Best.Site.Probabilities, "Methyl"))
+
+Chymo_Charge_MW_2<- Chymo_Charge_MW_2%>%
+    filter(str_detect(ptmRS..Best.Site.Probabilities, "K"))
+
+Chymo_Charge_MW_2<- Chymo_Charge_MW_2%>%
+    filter(Chymo_Charge_MW_2$ptmRS..Best.Site.Probabilities >=90)
+
+#make new column with Peptide Seq, PEP, and Theo. MW combined for unique identifier
+
+Chymo_Det_subset_unique_Seq_Mods_MW$Seq_PEP_Theo_MW <- paste(Chymo_Det_subset_unique_Seq_Mods_MW$Annotated.Sequence,"_",Chymo_Det_subset_unique_Seq_Mods_MW$Percolator.PEP..by.Search.Engine...Sequest.HT, "_",Chymo_Det_subset_unique_Seq_Mods_MW$Theo..MH...Da.)
+
+Chymo_Charge_MW_2$Seq_PEP_Theo_MW <- paste(Chymo_Charge_MW_2$Annotated.Sequence,"_",Chymo_Charge_MW_2$PEP, "_", Chymo_Charge_MW_2$Theo..MH...Da.)
+
+#merge chymo data with peptide charge and size
+
+Chymo_merge_charge_size <- inner_join(Chymo_Det_subset_unique_Seq_Mods_MW,Chymo_Charge_MW_2[,c("Annotated.Sequence","Modifications","Charge","m.z..Da.","MH...Da.","ptmRS..Best.Site.Probabilities","Seq_PEP_Theo_MW")] , by = "Seq_PEP_Theo_MW") #82 with unique PEP
+
+#remove duplicate rows 
+
+Chymo_merge_charge_size_2 <- Chymo_merge_charge_size[!duplicated(Chymo_merge_charge_size$Seq_PEP_Theo_MW),] 
+
+#Chymo df with Annotated.Seq, Format3, Seq_PEP_Theo_MW, Charge, MW, m/z
+
+Chymo_subset_charge_size <- Chymo_merge_charge_size_2[,c(3,12,14,13)]
+
+#write.csv(Chymo_subset_charge_size,"Chymo_subset_charge_size.csv", row.names=FALSE)
+```
+
+#Trypsin
+
+```{r}
+
+#filter charge and size df
+
+Trypsin_Charge_MW_2<- Trypsin_Charge_MW%>%
+    filter(str_detect(ptmRS..Best.Site.Probabilities, "Methyl"))
+
+Trypsin_Charge_MW_2<- Trypsin_Charge_MW_2%>%
+    filter(str_detect(ptmRS..Best.Site.Probabilities, "K"))
+
+Trypsin_Charge_MW_2<- Trypsin_Charge_MW_2%>%
+    filter(Trypsin_Charge_MW_2$ptmRS..Best.Site.Probabilities >=90) 
+
+#make new column with Peptide Seq, PEP, and Theo. MW combined for unique identifier
+
+Trypsin_Det_subset_unique_Seq_Mods_MW$Seq_PEP_Theo_MW <- paste(Trypsin_Det_subset_unique_Seq_Mods_MW$Annotated.Sequence,"_",Trypsin_Det_subset_unique_Seq_Mods_MW$Percolator.PEP..by.Search.Engine...Sequest.HT, "_",Trypsin_Det_subset_unique_Seq_Mods_MW$Theo..MH...Da.)
+
+Trypsin_Charge_MW_2$Seq_PEP_Theo_MW <- paste(Trypsin_Charge_MW_2$Annotated.Sequence,"_",Trypsin_Charge_MW_2$PEP, "_", Trypsin_Charge_MW_2$Theo..MH...Da.)
+
+#merge chymo data with peptide charge and size
+
+Trypsin_merge_charge_size <- inner_join(Trypsin_Det_subset_unique_Seq_Mods_MW,Trypsin_Charge_MW_2[,c("Annotated.Sequence","Modifications","Charge","m.z..Da.","MH...Da.","ptmRS..Best.Site.Probabilities","Seq_PEP_Theo_MW")] , by = "Seq_PEP_Theo_MW") 
+
+#remove duplicate rows 
+
+Trypsin_merge_charge_size_2 <- Trypsin_merge_charge_size[!duplicated(Trypsin_merge_charge_size$Seq_PEP_Theo_MW),]
+
+# df with Annotated.Seq, Format3, Seq_PEP_Theo_MW, Charge, MW, m/z
+
+Trypsin_subset_charge_size <- Trypsin_merge_charge_size_2[,c(3,12,14,13)]
+
+#write.csv(Trypsin_subset_charge_size,"Trypsin_subset_charge_size.csv", row.names=FALSE)
+```
+
+
+#Figure S10E Histogram of percentages of detected Kme peptides with given mass
+
+```{r}
+#transparent colors so we can see overlap 
+c1 <- rgb(173,216,230,max = 255, alpha = 80, names = "lt.blue") #alpha sets transparency, range 0 (fully transparent) to 255 (solid)
+
+#black=Trypsin, blue = Chym
+svg("Tryp_Chymo_Theo_Mass_Histogram.svg", width = 5, height = 5)
+
+T_MW = Trypsin_merge_charge_size_2$MH...Da.
+C_MW = Chymo_merge_charge_size_2$MH...Da.
+
+p1 = hist(T_MW, breaks=10)
+p1$density = p1$counts/sum(p1$counts)*100 #calc perc of freq of given MW
+
+p2 = hist(C_MW, breaks=10)
+p2$density = p2$counts/sum(p2$counts)*100 #calc perc of freq of given MW
+
+plot(p1,freq=FALSE, col=c1,ylim=c(0,30), add=FALSE) #plot perc of given MW by setting freq=FALSE
+plot(p2,freq=FALSE, col= "black" ,density=10,angle=45, add=TRUE) #plot perc of given MW by setting freq=FALSE
+
+#dev.off()
+
+```
+
+#Figure S10E Histogram of percentages of detected Kme peptides with given charge
+
+```{r}
+#transparent colors so we can see overlap 
+c1 <- rgb(173,216,230,max = 255, alpha = 80, names = "lt.blue") #alpha sets transparency, range 0 (fully transparent) to 255 (solid)
+
+#black=Trypsin, blue = Chym
+svg("Tryp_Chymo_Charge_Histogram.svg", width = 5, height = 5)
+
+T_Charge = Trypsin_merge_charge_size_2$Charge
+C_Charge = Chymo_merge_charge_size_2$Charge
+
+p1 = hist(T_Charge, breaks=5)
+p1$density = p1$counts/sum(p1$counts)*100 #calc perc of freq of given charge
+
+p2 = hist(C_Charge, breaks=5)
+p2$density = p2$counts/sum(p2$counts)*100 #calc perc of freq of given charge
+
+plot(p1,freq=FALSE, col=c1, ylim=c(0,50), xlim=c(2,6),add=FALSE) #plot perc of given Charge by setting freq=FALSE
+plot(p2,freq=FALSE, col= "black" ,density=10,angle=45, add=TRUE) #plot perc of given Charge by setting freq=FALSE
+
+#dev.off()
+
+```
+
+#Figure S10E Histogram of percentages of detected Kme peptides with given mass/charge
+
+```{r}
+#transparent colors so we can see overlap 
+c1 <- rgb(173,216,230,max = 255, alpha = 80, names = "lt.blue") #alpha sets transparency, range 0 (fully transparent) to 255 (solid)
+
+#black=Trypsin, blue = Chym
+svg("Tryp_Chymo_Theo_m_z_Histogram.svg", width = 5, height = 5)
+
+T_m_z = Trypsin_merge_charge_size_2$m.z..Da.
+C_m_z = Chymo_merge_charge_size_2$m.z..Da.
+
+p1 = hist(T_m_z, breaks=6)
+p1$density = p1$counts/sum(p1$counts)*100 #calc perc of freq of given m_z
+
+p2 = hist(C_m_z, breaks=6)
+p2$density = p2$counts/sum(p2$counts)*100 #calc perc of freq of given m_z
+
+plot(p1,freq=FALSE, col=c1,ylim=c(0,30), add=FALSE) #plot perc of given m_z by setting freq=FALSE
+plot(p2,freq=FALSE, col= "black" ,density=10,angle=45, add=TRUE) #plot perc of given m_z by setting freq=FALSE
+
+#dev.off()
+
+```
